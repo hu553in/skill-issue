@@ -124,7 +124,12 @@ async function run(command: string[]) {
   checkInterrupted();
   const running = Bun.spawn(command, {
     detached: true,
-    env: { ...process.env, WRANGLER_SEND_METRICS: "false" },
+    env: {
+      ...process.env,
+      LANG: "en_US.UTF-8",
+      LC_ALL: "en_US.UTF-8",
+      WRANGLER_SEND_METRICS: "false",
+    },
     stderr: "inherit",
     stdout: "pipe",
   });
@@ -205,6 +210,22 @@ async function captureSettings() {
     "en_US",
     "-AppleAccentColor",
     "4",
+    "-AppleTextDirection",
+    "NO",
+    "-NSForceRightToLeftWritingDirection",
+    "NO",
+    "-AppleFontSmoothing",
+    "1",
+    "-CGFontRenderingFontSmoothingDisabled",
+    "NO",
+    "-AppleShowScrollBars",
+    "Automatic",
+    "-increaseContrast",
+    "NO",
+    "-reduceTransparency",
+    "NO",
+    "-differentiateWithoutColor",
+    "NO",
   ]);
   await rm(`${nativePNG}.pid`, { force: true });
   if (!(await Bun.file(nativePNG).exists())) {
