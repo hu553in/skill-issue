@@ -59,7 +59,6 @@ export default defineConfig({
         "checks/protocol.test.ts",
         "checks/room.test.ts",
         "checks/worker.test.ts",
-        "checks/relay.ts",
         "checks/e2e/native.spec.ts",
         "checks/e2e/peer.ts",
       ],

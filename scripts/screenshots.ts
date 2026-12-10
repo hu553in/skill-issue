@@ -169,7 +169,7 @@ async function captureSettings() {
     name.endsWith(".bundle")
   )) {
     // Each copy must settle before cleanup can remove its destination after a failure.
-    // eslint-disable-next-line no-await-in-loop
+    // oxlint-disable-next-line no-await-in-loop
     await cp(
       path.join(binaries, bundleName),
       path.join(bundle, "Resources", bundleName),
