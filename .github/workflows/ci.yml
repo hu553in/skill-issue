@@ -30,7 +30,7 @@ jobs:
         with:
           go-version: stable
           cache: false
-      - uses: hu553in/common-things/.github/actions/setup-shfmt@main
+      - uses: hu553in/repo-ops/.github/actions/setup-shfmt@main
       - run: bun ci
       - uses: actions/cache@v6
         with:
@@ -125,7 +125,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - id: release-notes
-        uses: hu553in/common-things/.github/actions/release-notes@main
+        uses: hu553in/repo-ops/.github/actions/release-notes@main
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version-file: package.json
