@@ -15,7 +15,6 @@ concurrency:
 
 jobs:
   web:
-    name: Web
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -26,22 +25,27 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version-file: package.json
-      - uses: actions/setup-go@v7
+      - uses: actions/setup-node@v7
         with:
-          go-version: stable
-          cache: false
-      - uses: hu553in/repo-ops/.github/actions/setup-shfmt@main
+          node-version-file: package.json
+      - uses: hu553in/repo-ops/.github/actions/setup-tools@main
+        with:
+          shfmt: 'true'
+      - uses: actions/cache@v6
+        with:
+          path: ~/.bun/install/cache
+          key: bun|${{ runner.os }}|${{ hashFiles('bun.lock') }}
+          restore-keys: |
+            bun|${{ runner.os }}|
       - run: bun ci
       - uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
-          key: playwright|${{ runner.os }}|${{ hashFiles('bun.lock') }}
-          restore-keys: |
-            playwright|${{ runner.os }}|
-      - run: bun playwright install-deps chromium
-      - env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: bun check:web
+          key:
+            playwright|${{ runner.os }}|${{ hashFiles('node_modules/playwright-core/browsers.json')
+            || hashFiles('bun.lock') }}
+      - run: bun playwright install --with-deps --only-shell chromium
+      - run: bun check:web
       - if: always()
         uses: actions/upload-artifact@v7
         with:
@@ -49,12 +53,14 @@ jobs:
           path: coverage/lcov.info
           if-no-files-found: ignore
           overwrite: true
+          retention-days: 14
       - if: failure()
         uses: actions/upload-artifact@v7
         with:
           name: playwright-test-results-web-${{ github.run_attempt }}
           path: test-results
           if-no-files-found: ignore
+          retention-days: 14
 
   swift:
     name: ${{ matrix.name }}
@@ -65,9 +71,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: Swift
-            command: check:swift
-          - name: Thread Sanitizer
+          - name: Swift quality
+            command: check:swift:quality
+          - name: Swift release
+            command: build:release
+          - name: Swift prompt eval
+            command: build:prompt-eval
+          - name: Thread sanitizer
             command: test:sanitize
     steps:
       - uses: actions/checkout@v7
@@ -76,9 +86,21 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version-file: package.json
-      - if: matrix.command == 'check:swift'
+      - if: matrix.command == 'check:swift:quality'
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: package.json
+      - if: matrix.command == 'check:swift:quality'
+        uses: actions/cache@v6
+        with:
+          path: ~/.bun/install/cache
+          key: bun|${{ runner.os }}|${{ hashFiles('bun.lock') }}
+          restore-keys: |
+            bun|${{ runner.os }}|
+      - if: matrix.command == 'check:swift:quality'
         run: bun ci
-      - run: |
+      - name: Print Xcode and Swift versions
+        run: |
           xcodebuild -version
           swift --version
       - uses: actions/cache@v6
@@ -88,30 +110,35 @@ jobs:
           restore-keys: |
             swiftpm|${{ runner.os }}|${{ runner.arch }}|
       - run: xcodebuild -downloadComponent metalToolchain
-      - if: matrix.command == 'check:swift'
+      - if: matrix.command == 'check:swift:quality'
         run: brew install swiftlint
       - env:
           CHECK_COMMAND: ${{ matrix.command }}
         run: bun "$CHECK_COMMAND"
-      - if: matrix.command == 'check:swift'
+      - if: matrix.command == 'build:release'
         uses: actions/upload-artifact@v7
         with:
+          name: Skill-Issue-macos-arm64.zip
           path: dist/Skill-Issue-macos-arm64.zip
           if-no-files-found: error
+          overwrite: true
+          retention-days: 14
           archive: false
-      - if: always() && matrix.command == 'check:swift'
+      - if: always() && matrix.command == 'check:swift:quality'
         uses: actions/upload-artifact@v7
         with:
           name: coverage-swift
           path: coverage/swift/lcov.info
           if-no-files-found: ignore
           overwrite: true
-      - if: failure() && matrix.command == 'check:swift'
+          retention-days: 14
+      - if: failure() && matrix.command == 'check:swift:quality'
         uses: actions/upload-artifact@v7
         with:
           name: playwright-test-results-native-${{ github.run_attempt }}
           path: test-results
           if-no-files-found: ignore
+          retention-days: 14
 
   release:
     needs: [web, swift]
@@ -126,11 +153,7 @@ jobs:
           persist-credentials: false
       - id: release-notes
         uses: hu553in/repo-ops/.github/actions/release-notes@main
-      - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version-file: package.json
-      - name: Add release installation instructions
-        env:
+      - env:
           CHANGELOG: ${{ steps.release-notes.outputs.changelog }}
           RELEASE_TAG: ${{ github.ref_name }}
         run: bun scripts/release-notes.ts "$RELEASE_TAG" "$CHANGELOG" > "$RUNNER_TEMP/release.md"
@@ -146,35 +169,12 @@ jobs:
           files: dist/Skill-Issue-macos-arm64.zip
 
   homebrew:
-    name: Homebrew
     needs: release
     if: github.ref_type == 'tag'
     runs-on: macos-26
-    permissions:
-      contents: read
+    permissions: {}
     steps:
-      - uses: Homebrew/actions/setup-homebrew@2026.11.23.1
-      - id: git-setup
-        uses: Homebrew/actions/git-user-config@2026.11.23.1
-      - name: Bump Homebrew cask
-        env:
-          HOMEBREW_GITHUB_API_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
-          HOMEBREW_GIT_COMMITTER_EMAIL: ${{ steps.git-setup.outputs.email }}
-          HOMEBREW_GIT_COMMITTER_NAME: ${{ steps.git-setup.outputs.name }}
-        run: |
-          : "${HOMEBREW_GITHUB_API_TOKEN:?Set the HOMEBREW_TAP_TOKEN repository secret}"
-          brew tap hu553in/tap
-          brew trust --cask hu553in/tap/skill-issue
-          brew bump --no-fork --open-pr --cask hu553in/tap/skill-issue
-
-      - name: Assign update pull requests
-        if: ${{ !cancelled() }}
-        env:
-          GH_REPO: hu553in/homebrew-tap
-          GH_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
-        run: |
-          pull_requests="$(gh api --paginate "repos/$GH_REPO/pulls?state=open&per_page=100" \
-            --jq '.[] | select(.head.ref | startswith("bump-")) | .number')"
-          for pull_request in $pull_requests; do
-            gh pr edit "$pull_request" --add-assignee "${GH_REPO%%/*}"
-          done
+      - uses: hu553in/repo-ops/.github/actions/bump-homebrew-cask@main
+        with:
+          cask: hu553in/tap/skill-issue
+          token: ${{ secrets.HOMEBREW_TAP_TOKEN }}

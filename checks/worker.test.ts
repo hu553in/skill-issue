@@ -1,6 +1,6 @@
-import { expect, mock, test } from "bun:test";
+import { expect, mock, test } from 'bun:test';
 
-await mock.module("cloudflare:workers", () => ({
+await mock.module('cloudflare:workers', () => ({
   DurableObject: class {
     readonly ctx: unknown;
     constructor(ctx: unknown) {
@@ -8,9 +8,9 @@ await mock.module("cloudflare:workers", () => ({
     }
   },
 }));
-const { default: worker } = await import("../relay/worker");
-const id = "00000000-0000-0000-0000-000000000001";
-const base = "https://relay.test";
+const { default: worker } = await import('../relay/worker');
+const id = '00000000-0000-0000-0000-000000000001';
+const base = 'https://relay.test';
 const failure = "Couldn't complete that. Try again.";
 
 function environment() {
@@ -23,10 +23,10 @@ function environment() {
     ASSETS: {
       fetch: async (request: Request) => {
         assets.push(request);
-        return new Response("viewer", {
+        return new Response('viewer', {
           headers: {
-            "Cache-Control": "max-age=60",
-            "X-Powered-By": "fixture",
+            'Cache-Control': 'max-age=60',
+            'X-Powered-By': 'fixture',
           },
         });
       },
@@ -37,7 +37,7 @@ function environment() {
         return {
           fetch: async (request: Request) => {
             requests.push(request);
-            return new Response("room");
+            return new Response('room');
           },
         };
       },
@@ -63,67 +63,54 @@ function environment() {
   };
 }
 
-test("room routes retain raw IDs, methods, query strings and invalid-path rejection", async () => {
+test('room routes retain raw IDs, methods, query strings and invalid-path rejection', async () => {
   await Promise.all(
-    ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS", "HEAD"].flatMap(
-      (method) =>
-        ["socket", "end"].map(async (action) => {
-          const fixture = environment();
-          const request = new Request(
-            `${base}/rooms/${id}/${action}?probe=value`,
-            { method }
-          );
-          const response = await worker.fetch(request, fixture.env);
-          expect(response.status).toBe(200);
-          expect(fixture.requests).toEqual([request]);
-          expect(fixture.names).toEqual([id]);
-        })
+    ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS', 'HEAD'].flatMap(method =>
+      ['socket', 'end'].map(async action => {
+        const fixture = environment();
+        const request = new Request(`${base}/rooms/${id}/${action}?probe=value`, { method });
+        const response = await worker.fetch(request, fixture.env);
+        expect(response.status).toBe(200);
+        expect(fixture.requests).toEqual([request]);
+        expect(fixture.names).toEqual([id]);
+      })
     )
   );
   const fixture = environment();
   await Promise.all(
     [
-      "/rooms/",
-      "/rooms-extra",
-      "/rooms/id/socket",
+      '/rooms/',
+      '/rooms-extra',
+      '/rooms/id/socket',
       `/rooms/${id}/socket/`,
       `/rooms/${id}/socket/extra`,
       `/rooms/${id}/unknown`,
-      `/rooms/${"A".repeat(36)}/socket`,
-      `/rooms/${"a".repeat(35)}/socket`,
+      `/rooms/${'A'.repeat(36)}/socket`,
+      `/rooms/${'a'.repeat(35)}/socket`,
       `/rooms/%30${id.slice(1)}/socket`,
-      "/rooms%2f",
-      "/rooms?ignored=value",
-    ].map(async (path) => {
-      const response = await worker.fetch(
-        new Request(`${base}${path}`),
-        fixture.env
-      );
+      '/rooms%2f',
+      '/rooms?ignored=value',
+    ].map(async path => {
+      const response = await worker.fetch(new Request(`${base}${path}`), fixture.env);
       expect(response.status, path).toBe(400);
       expect(await response.text()).toBe(failure);
-      expect(response.headers.has("Content-Security-Policy")).toBe(false);
+      expect(response.headers.has('Content-Security-Policy')).toBe(false);
     })
   );
   expect(fixture.assets).toHaveLength(0);
 });
 
-test("only creation and socket attempts consume their existing IP buckets", async () => {
+test('only creation and socket attempts consume their existing IP buckets', async () => {
   const fixture = environment();
-  const headers = { "CF-Connecting-IP": "192.0.2.10" };
+  const headers = { 'CF-Connecting-IP': '192.0.2.10' };
   await worker.fetch(new Request(`${base}/rooms`, { headers }), fixture.env);
+  await worker.fetch(new Request(`${base}/rooms/${id}/socket`, { headers }), fixture.env);
   await worker.fetch(
-    new Request(`${base}/rooms/${id}/socket`, { headers }),
+    new Request(`${base}/rooms/${id}/end`, { headers, method: 'POST' }),
     fixture.env
   );
-  await worker.fetch(
-    new Request(`${base}/rooms/${id}/end`, { headers, method: "POST" }),
-    fixture.env
-  );
-  await worker.fetch(
-    new Request(`${base}/rooms/${id}/unknown`, { headers }),
-    fixture.env
-  );
-  expect(fixture.buckets).toEqual(["create:192.0.2.10", "connect:192.0.2.10"]);
+  await worker.fetch(new Request(`${base}/rooms/${id}/unknown`, { headers }), fixture.env);
+  expect(fixture.buckets).toEqual(['create:192.0.2.10', 'connect:192.0.2.10']);
   fixture.deny();
   const denied = await worker.fetch(
     new Request(`${base}/rooms/${id}/socket`, { headers }),
@@ -131,21 +118,21 @@ test("only creation and socket attempts consume their existing IP buckets", asyn
   );
   expect(denied.status).toBe(400);
   const ended = await worker.fetch(
-    new Request(`${base}/rooms/${id}/end`, { headers, method: "POST" }),
+    new Request(`${base}/rooms/${id}/end`, { headers, method: 'POST' }),
     fixture.env
   );
   expect(ended.status).toBe(200);
   expect(fixture.buckets).toHaveLength(3);
 });
 
-test("room creation keeps random credentials private in storage and disables response caching", async () => {
+test('room creation keeps random credentials private in storage and disables response caching', async () => {
   const fixture = environment();
   const response = await worker.fetch(
-    new Request(`${base}/rooms`, { method: "POST" }),
+    new Request(`${base}/rooms`, { method: 'POST' }),
     fixture.env
   );
   expect(response.status).toBe(200);
-  expect(response.headers.get("Cache-Control")).toBe("no-store");
+  expect(response.headers.get('Cache-Control')).toBe('no-store');
   const body: unknown = await response.json();
   expect(body).toMatchObject({
     id: expect.any(String) as unknown,
@@ -160,25 +147,19 @@ test("room creation keeps random credentials private in storage and disables res
   });
   expect(JSON.stringify(persisted)).not.toContain('"reader":');
   expect(JSON.stringify(persisted)).not.toContain('"writer":');
-  expect(fixture.requests[0]?.method).toBe("POST");
-  expect(fixture.requests[0]?.url).toBe("https://room/init");
+  expect(fixture.requests[0]?.method).toBe('POST');
+  expect(fixture.requests[0]?.url).toBe('https://room/init');
 });
 
-test("asset responses retain exactly the existing security policy and asset headers", async () => {
+test('asset responses retain exactly the existing security policy and asset headers', async () => {
   const fixture = environment();
-  const response = await worker.fetch(
-    new Request(`${base}/viewer.js`),
-    fixture.env
-  );
-  expect(await response.text()).toBe("viewer");
-  expect(response.headers.get("Cache-Control")).toBe("max-age=60");
-  expect(response.headers.get("X-Powered-By")).toBe("fixture");
-  expect(response.headers.get("Referrer-Policy")).toBe("no-referrer");
-  expect(response.headers.get("X-Content-Type-Options")).toBe("nosniff");
-  const directives = response.headers
-    .get("Content-Security-Policy")
-    ?.split("; ")
-    .toSorted();
+  const response = await worker.fetch(new Request(`${base}/viewer.js`), fixture.env);
+  expect(await response.text()).toBe('viewer');
+  expect(response.headers.get('Cache-Control')).toBe('max-age=60');
+  expect(response.headers.get('X-Powered-By')).toBe('fixture');
+  expect(response.headers.get('Referrer-Policy')).toBe('no-referrer');
+  expect(response.headers.get('X-Content-Type-Options')).toBe('nosniff');
+  const directives = response.headers.get('Content-Security-Policy')?.split('; ').toSorted();
   expect(directives).toEqual(
     [
       "base-uri 'none'",
@@ -191,15 +172,15 @@ test("asset responses retain exactly the existing security policy and asset head
     ].toSorted()
   );
   for (const header of [
-    "Cross-Origin-Opener-Policy",
-    "Cross-Origin-Resource-Policy",
-    "Origin-Agent-Cluster",
-    "Strict-Transport-Security",
-    "X-DNS-Prefetch-Control",
-    "X-Download-Options",
-    "X-Frame-Options",
-    "X-Permitted-Cross-Domain-Policies",
-    "X-XSS-Protection",
+    'Cross-Origin-Opener-Policy',
+    'Cross-Origin-Resource-Policy',
+    'Origin-Agent-Cluster',
+    'Strict-Transport-Security',
+    'X-DNS-Prefetch-Control',
+    'X-Download-Options',
+    'X-Frame-Options',
+    'X-Permitted-Cross-Domain-Policies',
+    'X-XSS-Protection',
   ]) {
     expect(response.headers.has(header)).toBe(false);
   }

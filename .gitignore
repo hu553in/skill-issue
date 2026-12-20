@@ -5,8 +5,14 @@ node_modules/
 .wrangler/
 .DS_Store
 Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+!.vscode/launch.json
 .idea/
 *.iml
+*.pem
+*.log
+*.tsbuildinfo
 .env*
 !.env.example
 !.env.example.*

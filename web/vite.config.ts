@@ -1,28 +1,25 @@
-import { readFile } from "node:fs/promises";
+import { readFile } from 'node:fs/promises';
 
-import { defineConfig } from "vite";
+import { defineConfig } from 'vite';
 
 export default defineConfig({
   build: {
-    license: { fileName: "notices/index.json" },
+    license: { fileName: 'notices/index.json' },
   },
   plugins: [
     {
       async generateBundle() {
         await Promise.all(
-          ["LICENSE", "THIRD_PARTY.md"].map(async (file) => {
+          ['LICENSE', 'THIRD_PARTY.md'].map(async file => {
             this.emitFile({
               fileName: `notices/${file}`,
-              source: await readFile(
-                new URL(`../${file}`, import.meta.url),
-                "utf-8"
-              ),
-              type: "asset",
+              source: await readFile(new URL(`../${file}`, import.meta.url), 'utf-8'),
+              type: 'asset',
             });
           })
         );
       },
-      name: "project-notices",
+      name: 'project-notices',
     },
   ],
 });

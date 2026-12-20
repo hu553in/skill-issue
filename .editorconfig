@@ -11,7 +11,7 @@ indent_style = space
 [*.swift]
 indent_size = 4
 
-[*.{sh,plist}]
+[*.plist]
 indent_size = 4
 tab_width = 4
 indent_style = tab

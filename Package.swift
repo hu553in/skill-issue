@@ -7,10 +7,10 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/airsidemobile/JOSESwift.git", exact: "3.0.0"),
         .package(url: "https://github.com/apple/swift-openapi-runtime", exact: "1.13.4"),
-        .package(url: "https://github.com/auth0/SimpleKeychain", exact: "1.3.0"),
+        .package(url: "https://github.com/auth0/SimpleKeychain", exact: "1.4.0"),
         .package(
             url: "https://github.com/soniqo/speech-swift.git",
-            exact: "0.0.29"),
+            exact: "0.0.30"),
     ],
     targets: [
         .executableTarget(

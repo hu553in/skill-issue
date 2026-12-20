@@ -1,6 +1,14 @@
 {
   "$schema": "./node_modules/knip/schema.json",
   "entry": ["web/main.tsx"],
-  "ignoreBinaries": ["brew", "shfmt", "swift", "swiftlint", "diff", "swiftc"],
-  "ignoreDependencies": ["@commitlint/cli"]
+  "ignoreBinaries": [
+    "actionlint",
+    "brew",
+    "diff",
+    "shellcheck",
+    "shfmt",
+    "swift",
+    "swiftc",
+    "swiftlint"
+  ]
 }

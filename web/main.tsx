@@ -1,29 +1,19 @@
-import { base64urlnopad } from "@scure/base";
-import ReconnectingWebSocket from "partysocket/ws";
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
-import type { CSSProperties, ReactNode, RefObject } from "react";
-import { createRoot } from "react-dom/client";
-import { parse } from "valibot";
+/* oxlint-disable import/max-dependencies -- Viewer entry point coordinates session transport, decryption, markdown rendering, and reading position state. */
+import { base64urlnopad } from '@scure/base';
+import ReconnectingWebSocket from 'partysocket/ws';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { CSSProperties, ReactNode, RefObject } from 'react';
+import { createRoot } from 'react-dom/client';
+import { parse } from 'valibot';
 
-import answerLanguages from "../native/Resources/answer-languages.json";
-import { parseViewerMessage } from "../protocol";
-import type { ViewState } from "../protocol";
-import { Answer } from "./Answer";
-import {
-  readingAnchor,
-  ReadingPositionsSchema,
-  restoreAnchor,
-  scrollPage,
-} from "./reading";
-import type { Anchor } from "./reading";
-import { AnswerSelection } from "./selection";
-import type { SelectionCommand } from "./selection";
+import answerLanguages from '../native/Resources/answer-languages.json';
+import { parseViewerMessage } from '../protocol';
+import type { ViewState } from '../protocol';
+import { Answer } from './Answer';
+import { readingAnchor, ReadingPositionsSchema, restoreAnchor, scrollPage } from './reading';
+import type { Anchor } from './reading';
+import { AnswerSelection } from './selection';
+import type { SelectionCommand } from './selection';
 import {
   acknowledgment,
   decrypt,
@@ -33,20 +23,18 @@ import {
   rememberAccessLink,
   selectAnswer,
   viewerFragment,
-} from "./session";
+} from './session';
 
-import "./style.css";
+import './style.css';
 
 interface Update {
   state: ViewState;
   reconnect: boolean;
   applied: (command: number) => void;
 }
-const restartGuide =
-  "Start a new session on your Mac and open its viewer link.";
-const connectionGuide =
-  "Reload this viewer, or reopen it from Skill Issue on your Mac.";
-const signInRequired = "Sign in required";
+const restartGuide = 'Start a new session on your Mac and open its viewer link.';
+const connectionGuide = 'Reload this viewer, or reopen it from Skill Issue on your Mac.';
+const signInRequired = 'Sign in required';
 interface ViewerConnection {
   fragment: string;
   save: () => void;
@@ -90,20 +78,18 @@ function connectViewer({
     try {
       // The root is an existing asset, so a denial belongs to deployment
       // access rather than the room. No session secrets enter this request.
-      const response = await fetch(new URL("/", location.origin), {
-        cache: "no-store",
-        credentials: "same-origin",
-        redirect: "manual",
-        referrerPolicy: "no-referrer",
+      const response = await fetch(new URL('/', location.origin), {
+        cache: 'no-store',
+        credentials: 'same-origin',
+        redirect: 'manual',
+        referrerPolicy: 'no-referrer',
         signal: AbortSignal.any([probe.signal, AbortSignal.timeout(5000)]),
       });
       if (
         !disposed &&
         !ended &&
         !probe.signal.aborted &&
-        (response.type === "opaqueredirect" ||
-          response.status === 401 ||
-          response.status === 403)
+        (response.type === 'opaqueredirect' || response.status === 401 || response.status === 403)
       ) {
         generation += 1;
         ended = true;
@@ -123,42 +109,41 @@ function connectViewer({
     try {
       const { room, token, key: rawKey } = parseLink(fragment);
       const key = await crypto.subtle.importKey(
-        "raw",
+        'raw',
         Uint8Array.from(base64urlnopad.decode(rawKey)),
-        "AES-GCM",
+        'AES-GCM',
         false,
-        ["decrypt", "encrypt"]
+        ['decrypt', 'encrypt']
       );
       if (disposed || ended) {
         return;
       }
       const url = new URL(`/rooms/${room}/socket`, location.origin);
-      url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
+      url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
       const ws = new ReconnectingWebSocket(
         url.href,
-        ["skill-issue", `skill-issue.reader.${token}`],
+        ['skill-issue', `skill-issue.reader.${token}`],
         {
           maxEnqueuedMessages: 0,
           minReconnectionDelay: 1500,
-          shouldReconnectOnClose: (event) =>
-            !disposed && !ended && event.code !== 1008,
+          shouldReconnectOnClose: event => !disposed && !ended && event.code !== 1008,
         }
       );
       socket = ws;
       let queue = Promise.resolve();
       let sending = Promise.resolve();
-      let client = "";
+      let client = '';
       let first = true;
-      ws.addEventListener("open", () => {
+      ws.addEventListener('open', () => {
         accessProbe?.abort();
         generation += 1;
         queue = Promise.resolve();
         sending = Promise.resolve();
-        client = "";
+        client = '';
         first = true;
         lastReceived = Date.now();
       });
-      ws.addEventListener("message", (event: MessageEvent<unknown>) => {
+      ws.addEventListener('message', (event: MessageEvent<unknown>) => {
         if (disposed || ended) {
           return;
         }
@@ -166,15 +151,15 @@ function connectViewer({
         lastReceived = Date.now();
         let packet: ReturnType<typeof parseViewerMessage>;
         try {
-          if (typeof event.data !== "string") {
+          if (typeof event.data !== 'string') {
             throw new TypeError(failure);
           }
           packet = parseViewerMessage(JSON.parse(event.data));
-          if (packet?.type === "ended") {
+          if (packet?.type === 'ended') {
             // Close the transport while retaining final snapshots already in the queue.
             ended = true;
             disconnect();
-            setStatus("Session ended");
+            setStatus('Session ended');
             ws.close();
             return;
           }
@@ -193,9 +178,9 @@ function connectViewer({
           if (disposed || run !== generation) {
             return;
           }
-          if (packet.type === "ready") {
+          if (packet.type === 'ready') {
             ({ client } = packet);
-            sendSelection.current = (request) => {
+            sendSelection.current = request => {
               const current = () =>
                 !disposed &&
                 !ended &&
@@ -220,18 +205,18 @@ function connectViewer({
             };
             established = true;
             if (!ended && ws.readyState === WebSocket.OPEN) {
-              setStatus("Connected");
+              setStatus('Connected');
             }
             return;
           }
-          if (packet.type === "offline") {
+          if (packet.type === 'offline') {
             selection.current.disconnect();
             if (!ended && ws.readyState === WebSocket.OPEN) {
-              setStatus("Mac disconnected");
+              setStatus('Mac disconnected');
             }
             return;
           }
-          if (packet.type !== "state") {
+          if (packet.type !== 'state') {
             return;
           }
           const { seq } = packet;
@@ -249,9 +234,9 @@ function connectViewer({
           save();
           selection.current.receive(snapshot, publisher, client);
           setSelectedID(selection.current.selectedID);
-          await new Promise<void>((resolve) => {
+          await new Promise<void>(resolve => {
             setUpdate({
-              applied: (appliedCommand) => {
+              applied: appliedCommand => {
                 if (
                   disposed ||
                   ended ||
@@ -262,13 +247,7 @@ function connectViewer({
                   return;
                 }
                 const acknowledge = async () => {
-                  const ack = await acknowledgment(
-                    key,
-                    room,
-                    client,
-                    seq,
-                    appliedCommand
-                  );
+                  const ack = await acknowledgment(key, room, client, seq, appliedCommand);
                   if (
                     !disposed &&
                     !ended &&
@@ -287,16 +266,11 @@ function connectViewer({
               state: snapshot,
             });
           });
-          if (
-            !disposed &&
-            !ended &&
-            run === generation &&
-            ws.readyState === WebSocket.OPEN
-          ) {
+          if (!disposed && !ended && run === generation && ws.readyState === WebSocket.OPEN) {
             if (packet.publisher === null) {
-              setStatus("Mac disconnected");
+              setStatus('Mac disconnected');
             } else {
-              setStatus(snapshot.live ? "Session active" : "Connected");
+              setStatus(snapshot.live ? 'Session active' : 'Connected');
             }
           }
         };
@@ -310,7 +284,7 @@ function connectViewer({
           }
         });
       });
-      ws.addEventListener("close", (event) => {
+      ws.addEventListener('close', event => {
         if (disposed || ended) {
           return;
         }
@@ -325,7 +299,7 @@ function connectViewer({
           established = false;
           started = Date.now();
         }
-        setStatus("Reconnecting…");
+        setStatus('Reconnecting…');
         void checkAccess();
       });
     } catch {
@@ -341,7 +315,7 @@ function connectViewer({
     if (
       !disposed &&
       !ended &&
-      document.visibilityState === "visible" &&
+      document.visibilityState === 'visible' &&
       Date.now() - (established ? lastReceived : started) > 35_000
     ) {
       if (established) {
@@ -359,20 +333,20 @@ function connectViewer({
   }, 10_000);
   const visibility = () => {
     if (
-      document.visibilityState === "visible" &&
+      document.visibilityState === 'visible' &&
       !ended &&
       socket?.readyState === WebSocket.CLOSED
     ) {
       socket.reconnect();
     }
   };
-  document.addEventListener("visibilitychange", visibility);
+  document.addEventListener('visibilitychange', visibility);
   return () => {
     disposed = true;
     disconnect();
     accessProbe?.abort();
     clearInterval(watchdog);
-    document.removeEventListener("visibilitychange", visibility);
+    document.removeEventListener('visibilitychange', visibility);
     socket?.close();
   };
 }
@@ -383,8 +357,8 @@ function holdWakeLock(keepAwake: boolean): () => void {
   const acquire = async () => {
     if (
       !keepAwake ||
-      document.visibilityState !== "visible" ||
-      !("wakeLock" in navigator) ||
+      document.visibilityState !== 'visible' ||
+      !('wakeLock' in navigator) ||
       requesting ||
       (lock && !lock.released)
     ) {
@@ -392,7 +366,7 @@ function holdWakeLock(keepAwake: boolean): () => void {
     }
     requesting = true;
     try {
-      const next = await navigator.wakeLock.request("screen");
+      const next = await navigator.wakeLock.request('screen');
       if (disposed) {
         await next.release();
       } else {
@@ -408,10 +382,10 @@ function holdWakeLock(keepAwake: boolean): () => void {
   const visibility = () => {
     void acquire();
   };
-  document.addEventListener("visibilitychange", visibility);
+  document.addEventListener('visibilitychange', visibility);
   return () => {
     disposed = true;
-    document.removeEventListener("visibilitychange", visibility);
+    document.removeEventListener('visibilitychange', visibility);
     void lock?.release();
   };
 }
@@ -424,24 +398,19 @@ const App = () => {
     state: empty,
   });
   const { state } = update;
-  const [status, setStatus] = useState("Connecting…");
+  const [status, setStatus] = useState('Connecting…');
   const keepAwake =
-    state.live &&
-    status !== "Session ended" &&
-    status !== failure &&
-    status !== signInRequired;
+    state.live && status !== 'Session ended' && status !== failure && status !== signInRequired;
   const [fragment, setFragment] = useState(viewerFragment);
   const pane = useRef<HTMLElement>(null);
   const anchors = useRef(new Map<string, Anchor>());
-  const active = useRef("");
+  const active = useRef('');
   const readingSize = useRef(empty.fontSize);
   const command = useRef(0);
   const selection = useRef(new AnswerSelection());
-  const sendSelection = useRef<((request: SelectionCommand) => void) | null>(
-    null
-  );
+  const sendSelection = useRef<((request: SelectionCommand) => void) | null>(null);
   const [selectedID, setSelectedID] = useState<string | null>(null);
-  const memoryKey = useRef(`reading:${fragment.split(".")[0]}`);
+  const memoryKey = useRef(`reading:${fragment.split('.')[0]}`);
   const save = useCallback(() => {
     if (!pane.current || !active.current) {
       return;
@@ -452,10 +421,7 @@ const App = () => {
     }
     anchors.current.set(active.current, anchor);
     try {
-      sessionStorage.setItem(
-        memoryKey.current,
-        JSON.stringify([...anchors.current])
-      );
+      sessionStorage.setItem(memoryKey.current, JSON.stringify([...anchors.current]));
     } catch {
       /* Reading works without browser storage. */
     }
@@ -464,23 +430,24 @@ const App = () => {
     const changed = () => {
       setFragment(location.hash);
     };
-    window.addEventListener("hashchange", changed);
+    window.addEventListener('hashchange', changed);
     return () => {
-      window.removeEventListener("hashchange", changed);
+      window.removeEventListener('hashchange', changed);
     };
   }, []);
   useEffect(() => {
     anchors.current.clear();
-    active.current = "";
-    memoryKey.current = `reading:${fragment.split(".")[0]}`;
+    active.current = '';
+    memoryKey.current = `reading:${fragment.split('.')[0]}`;
     command.current = 0;
     selection.current = new AnswerSelection();
     sendSelection.current = null;
+    // oxlint-disable-next-line react-hooks/set-state-in-effect -- Reset viewer selection and connection state when switching session fragments.
     setSelectedID(null);
     try {
       const cached = parse(
         ReadingPositionsSchema,
-        JSON.parse(sessionStorage.getItem(memoryKey.current) ?? "[]")
+        JSON.parse(sessionStorage.getItem(memoryKey.current) ?? '[]')
       );
       anchors.current = new Map(cached);
     } catch {
@@ -496,10 +463,11 @@ const App = () => {
       reconnect: true,
       state: empty,
     });
-    setStatus("Connecting…");
+    setStatus('Connecting…');
     if (!fragment) {
       return;
     }
+    // oxlint-disable-next-line typescript/consistent-return -- React effect returns cleanup only when a session fragment is present.
     return connectViewer({
       fragment,
       save,
@@ -515,7 +483,7 @@ const App = () => {
       return;
     }
     const element = pane.current;
-    const id = selectedID ?? "empty";
+    const id = selectedID ?? 'empty';
     if (element) {
       restoreAnchor(
         element,
@@ -551,87 +519,77 @@ const App = () => {
 
   if (!fragment) {
     return (
-      <main className="viewer">
-        <div className="reading welcome">
+      <main className='viewer'>
+        <div className='reading welcome'>
           <h1>Skill Issue</h1>
-          <p>
-            Open the private viewer link from your Mac, or scan its QR code.
-          </p>
+          <p>Open the private viewer link from your Mac, or scan its QR code.</p>
         </div>
       </main>
     );
   }
-  const index = state.answers.findIndex((answer) => answer.id === selectedID);
+  const index = state.answers.findIndex(answer => answer.id === selectedID);
   const card = state.answers[index];
-  const hasAnswer = card !== undefined && card.text !== "";
-  const answerLanguage = answerLanguages.find(
-    (language) => language.name === card?.language
-  );
-  const sessionEnded = status === "Session ended";
+  const hasAnswer = card !== undefined && card.text !== '';
+  const answerLanguage = answerLanguages.find(language => language.name === card?.language);
+  const sessionEnded = status === 'Session ended';
   const needsSignIn = status === signInRequired;
   const viewerFailed = status === failure || needsSignIn;
-  const sessionActive = status === "Session active" && state.live;
-  const generating =
-    sessionActive &&
-    state.answers.some((answer) => answer.status === "generating");
-  const busy = sessionActive && card?.status === "generating";
+  const sessionActive = status === 'Session active' && state.live;
+  const generating = sessionActive && state.answers.some(answer => answer.status === 'generating');
+  const busy = sessionActive && card?.status === 'generating';
   let shownStatus = status;
   if (sessionActive) {
-    shownStatus = state.audioEnabled ? "Listening" : "Session active";
+    shownStatus = state.audioEnabled ? 'Listening' : 'Session active';
   }
   if (generating) {
-    shownStatus = "Thinking…";
+    shownStatus = 'Thinking…';
   }
-  const answerPosition =
-    index === -1 ? "No answers yet" : `${index + 1} / ${state.answers.length}`;
+  const answerPosition = index === -1 ? 'No answers yet' : `${index + 1} / ${state.answers.length}`;
   const canRequest = state.canAnswer && sessionActive;
-  let recoveryGuide = "Check Settings on your Mac to continue.";
+  let recoveryGuide = 'Check Settings on your Mac to continue.';
   if (sessionEnded) {
-    recoveryGuide = hasAnswer ? restartGuide : "";
+    recoveryGuide = hasAnswer ? restartGuide : '';
   } else if (canRequest) {
-    recoveryGuide = "Request another answer on your Mac.";
+    recoveryGuide = 'Request another answer on your Mac.';
   }
-  let answerHeading = "Waiting for your Mac.";
-  let answerGuide: ReactNode =
-    "Your viewer will update when your Mac is ready.";
+  let answerHeading = 'Waiting for your Mac.';
+  let answerGuide: ReactNode = 'Your viewer will update when your Mac is ready.';
   if (sessionEnded) {
-    answerHeading = "Session ended.";
+    answerHeading = 'Session ended.';
     answerGuide = restartGuide;
   } else if (viewerFailed) {
     answerHeading = "Couldn't open this viewer.";
     answerGuide = connectionGuide;
-  } else if (status === "Mac disconnected") {
-    answerHeading = "Mac disconnected.";
-    answerGuide =
-      "Keep Skill Issue open on your Mac. The viewer will reconnect automatically.";
-  } else if (status === "Connecting…" || status === "Reconnecting…") {
+  } else if (status === 'Mac disconnected') {
+    answerHeading = 'Mac disconnected.';
+    answerGuide = 'Keep Skill Issue open on your Mac. The viewer will reconnect automatically.';
+  } else if (status === 'Connecting…' || status === 'Reconnecting…') {
     answerHeading = status;
-    answerGuide = "Waiting for the viewer connection.";
+    answerGuide = 'Waiting for the viewer connection.';
   } else if (busy) {
-    answerHeading = "Preparing your answer…";
-    answerGuide = "Your answer will appear here.";
+    answerHeading = 'Preparing your answer…';
+    answerGuide = 'Your answer will appear here.';
   } else if (canRequest) {
-    answerHeading = "Press Space to request an answer.";
+    answerHeading = 'Press Space to request an answer.';
     answerGuide = (
       <>
-        Hold <kbd>{state.modifiers}</kbd> and press <kbd>Space</kbd> on your
-        Mac.
+        Hold <kbd>{state.modifiers}</kbd> and press <kbd>Space</kbd> on your Mac.
       </>
     );
   } else if (state.error) {
-    answerHeading = "Check your Mac to continue.";
-    answerGuide = "Open Settings in Skill Issue for the error and next steps.";
+    answerHeading = 'Check your Mac to continue.';
+    answerGuide = 'Open Settings in Skill Issue for the error and next steps.';
   }
-  const readingStyle: CSSProperties & { "--reading-size": string } = {
-    "--reading-size": `${state.fontSize / 16}rem`,
+  const readingStyle: CSSProperties & { '--reading-size': string } = {
+    '--reading-size': `${state.fontSize / 16}rem`,
   };
   return (
-    <main className="viewer" style={readingStyle}>
-      <div className="meta">
-        <nav className="navigation" aria-label="Answer history">
+    <main className='viewer' style={readingStyle}>
+      <div className='meta'>
+        <nav className='navigation' aria-label='Answer history'>
           <button
-            type="button"
-            aria-label="Previous answer"
+            type='button'
+            aria-label='Previous answer'
             disabled={index <= 0}
             onClick={() => {
               navigate(-1);
@@ -639,12 +597,12 @@ const App = () => {
           >
             ←
           </button>
-          <span className="position" aria-live="polite" aria-atomic="true">
+          <span className='position' aria-live='polite' aria-atomic='true'>
             {answerPosition}
           </span>
           <button
-            type="button"
-            aria-label="Next answer"
+            type='button'
+            aria-label='Next answer'
             disabled={index === -1 || index >= state.answers.length - 1}
             onClick={() => {
               navigate(1);
@@ -653,22 +611,22 @@ const App = () => {
             →
           </button>
         </nav>
-        <output className="status">
-          <i className={sessionActive ? "live" : ""} />
+        <output className='status'>
+          <i className={sessionActive ? 'live' : ''} />
           {shownStatus}
         </output>
       </div>
       {needsSignIn ? (
-        <p className="error connection-error" role="alert">
-          Sign in with an account allowed to open this viewer.{" "}
+        <p className='error connection-error' role='alert'>
+          Sign in with an account allowed to open this viewer.{' '}
           <a
             href={location.href}
-            onAuxClick={(event) => {
+            onAuxClick={event => {
               if (event.button === 1) {
                 rememberAccessLink(fragment);
               }
             }}
-            onClick={(event) => {
+            onClick={event => {
               rememberAccessLink(fragment);
               if (
                 event.button === 0 &&
@@ -689,49 +647,49 @@ const App = () => {
       ) : (
         viewerFailed &&
         hasAnswer && (
-          <p className="error connection-error" role="alert">
+          <p className='error connection-error' role='alert'>
             The viewer connection stopped. {connectionGuide}
           </p>
         )
       )}
       <section
-        className="reading"
+        className='reading'
         ref={pane}
         onScroll={save}
+        // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- Scrollable answer region must be keyboard focusable for scrolling.
         tabIndex={hasAnswer || !needsSignIn ? 0 : undefined}
-        aria-label="Answer"
+        aria-label='Answer'
       >
         {state.error && !viewerFailed && (
-          <p className="error" role="alert" data-anchor="error">
-            Could not complete the request.{" "}
+          <p className='error' role='alert' data-anchor='error'>
+            Could not complete the request.{' '}
             {canRequest
-              ? "Check the error in Settings on your Mac, then request another answer."
+              ? 'Check the error in Settings on your Mac, then request another answer.'
               : recoveryGuide}
           </p>
         )}
-        <article className="answer" lang={answerLanguage?.tag} aria-busy={busy}>
+        <article className='answer' lang={answerLanguage?.tag} aria-busy={busy}>
           {hasAnswer && <Answer text={card.text} />}
           {!hasAnswer && !needsSignIn && (
-            <div className="empty" lang="en">
-              <h1 data-anchor="empty-heading">{answerHeading}</h1>
-              <p data-anchor="empty-guide">{answerGuide}</p>
+            <div className='empty' lang='en'>
+              <h1 data-anchor='empty-heading'>{answerHeading}</h1>
+              <p data-anchor='empty-guide'>{answerGuide}</p>
             </div>
           )}
-          {(card?.status === "incomplete" ||
-            (card?.status === "generating" && sessionEnded)) && (
-            <p className="error" lang="en" data-anchor="answer-note">
+          {(card?.status === 'incomplete' || (card?.status === 'generating' && sessionEnded)) && (
+            <p className='error' lang='en' data-anchor='answer-note'>
               Incomplete answer
             </p>
           )}
-          {card?.status === "failed" && !state.error && !viewerFailed && (
-            <p className="error" lang="en" data-anchor="error">
+          {card?.status === 'failed' && !state.error && !viewerFailed && (
+            <p className='error' lang='en' data-anchor='error'>
               Could not complete this answer. {recoveryGuide}
             </p>
           )}
         </article>
       </section>
       {!sessionEnded && !viewerFailed && (
-        <footer className="hints">
+        <footer className='hints'>
           <span>
             Hold <kbd>{state.modifiers}</kbd>
           </span>
@@ -754,8 +712,8 @@ const App = () => {
     </main>
   );
 };
-const root = document.querySelector("#root");
+const root = document.querySelector('#root');
 if (!root) {
-  throw new Error("Missing viewer root element");
+  throw new Error('Missing viewer root element');
 }
 createRoot(root).render(<App />);

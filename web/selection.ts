@@ -1,4 +1,4 @@
-import type { ViewState } from "../protocol";
+import type { ViewState } from '../protocol';
 
 export interface SelectionCommand {
   answerID: string;
@@ -9,7 +9,7 @@ export interface SelectionCommand {
 export class AnswerSelection {
   selectedID: string | null = null;
   publisher: string | null = null;
-  private client = "";
+  private client = '';
   private revision = -1;
   private request = 0;
   private pending = 0;
@@ -31,29 +31,22 @@ export class AnswerSelection {
       this.pending = 0;
     }
     const remoteID =
-      state.answers.find((answer) => answer.id === state.selectedID)?.id ??
+      state.answers.find(answer => answer.id === state.selectedID)?.id ??
       state.answers.at(-1)?.id ??
       null;
     // Streaming snapshots can precede the Mac's confirmation of a local tap.
     // Keep that tap visible until its receipt, or until the connection changes.
-    if (
-      publisher !== null &&
-      this.pending === 0 &&
-      (restored || state.selection > this.revision)
-    ) {
+    if (publisher !== null && this.pending === 0 && (restored || state.selection > this.revision)) {
       this.selectedID = remoteID;
     }
-    if (!state.answers.some((answer) => answer.id === this.selectedID)) {
+    if (!state.answers.some(answer => answer.id === this.selectedID)) {
       this.selectedID = remoteID;
     }
     this.revision = Math.max(this.revision, state.selection);
   }
 
-  move(
-    answers: ViewState["answers"],
-    direction: -1 | 1
-  ): SelectionCommand | undefined {
-    const index = answers.findIndex((answer) => answer.id === this.selectedID);
+  move(answers: ViewState['answers'], direction: -1 | 1): SelectionCommand | undefined {
+    const index = answers.findIndex(answer => answer.id === this.selectedID);
     const answer = answers[index + direction];
     if (index === -1 || !answer) {
       return undefined;

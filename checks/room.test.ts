@@ -1,6 +1,6 @@
-import { afterEach, expect, mock, spyOn, test } from "bun:test";
+import { afterEach, expect, mock, spyOn, test } from 'bun:test';
 
-await mock.module("cloudflare:workers", () => ({
+await mock.module('cloudflare:workers', () => ({
   DurableObject: class {
     readonly ctx: unknown;
     constructor(ctx: unknown) {
@@ -8,24 +8,21 @@ await mock.module("cloudflare:workers", () => ({
     }
   },
 }));
-const { Room } = await import("../relay/worker");
+const { Room } = await import('../relay/worker');
 const roomTTL = 2 * 60 * 60 * 1000;
-const token = "w".repeat(43);
-const readerToken = "r".repeat(43);
-const upgrade = (
-  role = "writer",
-  bearer = role === "reader" ? readerToken : token
-) =>
-  new Request("https://room.test/socket", {
+const token = 'w'.repeat(43);
+const readerToken = 'r'.repeat(43);
+const upgrade = (role = 'writer', bearer = role === 'reader' ? readerToken : token) =>
+  new Request('https://room.test/socket', {
     headers: {
-      "Sec-WebSocket-Protocol": `skill-issue, skill-issue.${role}.${bearer}`,
-      Upgrade: "websocket",
+      'Sec-WebSocket-Protocol': `skill-issue, skill-issue.${role}.${bearer}`,
+      Upgrade: 'websocket',
     },
   });
 
 interface Attachment {
   id: string;
-  role?: "writer" | "reader";
+  role?: 'writer' | 'reader';
   retired?: true;
 }
 function socketFixture(initial: Attachment) {
@@ -57,8 +54,17 @@ function storageFixture() {
   const values = new Map<string, unknown>();
   const storage = {
     alarm: null as number | null,
-    async delete(key: string) {
-      return values.delete(key);
+    async delete(key: string | string[]) {
+      if (typeof key === 'string') {
+        return values.delete(key);
+      }
+      let deleted = 0;
+      for (const name of key) {
+        if (values.delete(name)) {
+          deleted += 1;
+        }
+      }
+      return deleted;
     },
     async deleteAlarm() {
       storage.alarm = null;
@@ -67,13 +73,13 @@ function storageFixture() {
       values.clear();
     },
     async get(key: string | string[]) {
-      if (typeof key === "string") {
+      if (typeof key === 'string') {
         return values.get(key);
       }
-      return new Map(key.map((name) => [name, values.get(name)]));
+      return new Map(key.map(name => [name, values.get(name)]));
     },
     async put(key: string | Record<string, unknown>, value?: unknown) {
-      if (typeof key === "string") {
+      if (typeof key === 'string') {
         values.set(key, value);
         return;
       }
@@ -97,16 +103,16 @@ function storageFixture() {
 
 async function roomFixture() {
   let now = 1_000_000;
-  spyOn(Date, "now").mockImplementation(() => now);
+  spyOn(Date, 'now').mockImplementation(() => now);
   const writerHash = new Uint8Array(
-    await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token))
+    await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token))
   ).toHex();
   const readerHash = new Uint8Array(
-    await crypto.subtle.digest("SHA-256", new TextEncoder().encode(readerToken))
+    await crypto.subtle.digest('SHA-256', new TextEncoder().encode(readerToken))
   ).toHex();
   const storage = storageFixture();
   const expires = now + roomTTL;
-  storage.values.set("session", {
+  storage.values.set('session', {
     expires,
     readerHash,
     writerHash,
@@ -118,19 +124,16 @@ async function roomFixture() {
       // WebSocketPair supplies only socket fixtures in these tests.
       peers.push(socket as unknown as ReturnType<typeof socketFixture>);
     },
-    getWebSockets: () => peers.map((peer) => peer.socket),
+    getWebSockets: () => peers.map(peer => peer.socket),
     storage,
   };
-  const restorePair = Object.getOwnPropertyDescriptor(
-    globalThis,
-    "WebSocketPair"
-  );
-  Object.defineProperty(globalThis, "WebSocketPair", {
+  const restorePair = Object.getOwnPropertyDescriptor(globalThis, 'WebSocketPair');
+  Object.defineProperty(globalThis, 'WebSocketPair', {
     configurable: true,
     value: function value() {
       return {
-        0: socketFixture({ id: "client" }),
-        1: socketFixture({ id: "server" }),
+        0: socketFixture({ id: 'client' }),
+        1: socketFixture({ id: 'server' }),
       };
     },
   });
@@ -146,9 +149,9 @@ async function roomFixture() {
     peers,
     restore: () => {
       if (restorePair) {
-        Object.defineProperty(globalThis, "WebSocketPair", restorePair);
+        Object.defineProperty(globalThis, 'WebSocketPair', restorePair);
       } else {
-        Reflect.deleteProperty(globalThis, "WebSocketPair");
+        Reflect.deleteProperty(globalThis, 'WebSocketPair');
       }
     },
     room: create(),
@@ -160,26 +163,25 @@ afterEach(() => {
   mock.restore();
 });
 
-test("missing, malformed and wrong-role credentials are rejected before admission", async () => {
+test('missing, malformed and wrong-role credentials are rejected before admission', async () => {
   const fixture = await roomFixture();
   try {
     for (const protocols of [
       undefined,
-      "skill-issue",
-      `skill-issue, skill-issue.reader.${"x".repeat(43)}`,
+      'skill-issue',
+      `skill-issue, skill-issue.reader.${'x'.repeat(43)}`,
       `skill-issue, skill-issue.owner.${token}`,
       `skill-issue, skill-issue.writer.${readerToken}`,
       `skill-issue, skill-issue.writer.${token}, extra`,
       `skill-issue, skill-issue.writer.${token}/`,
     ]) {
-      const request = new Request("https://room.test/socket", {
+      const request = new Request('https://room.test/socket', {
         headers:
           protocols === undefined
-            ? { Upgrade: "websocket" }
-            : { "Sec-WebSocket-Protocol": protocols, Upgrade: "websocket" },
+            ? { Upgrade: 'websocket' }
+            : { 'Sec-WebSocket-Protocol': protocols, Upgrade: 'websocket' },
       });
-      // Each denial must finish before inspecting the retained socket count.
-      // oxlint-disable-next-line no-await-in-loop
+      // oxlint-disable-next-line no-await-in-loop -- Each denial must finish before inspecting the retained socket count.
       const response = await fixture.room.fetch(request);
       expect(response.status).toBe(400);
       expect(fixture.peers).toHaveLength(0);
@@ -189,18 +191,18 @@ test("missing, malformed and wrong-role credentials are rejected before admissio
   }
 });
 
-test("authenticated handshakes send ready without exposing the credential in the response", async () => {
+test('authenticated handshakes send ready without exposing the credential in the response', async () => {
   const fixture = await roomFixture();
   try {
-    const response = await fixture.room.fetch(upgrade("reader"));
+    const response = await fixture.room.fetch(upgrade('reader'));
     expect(response.status).toBe(101);
-    expect(response.headers.get("Sec-WebSocket-Protocol")).toBe("skill-issue");
+    expect(response.headers.get('Sec-WebSocket-Protocol')).toBe('skill-issue');
     expect(fixture.peers).toHaveLength(1);
     expect(fixture.peers[0]?.deserializeAttachment()).toMatchObject({
-      role: "reader",
+      role: 'reader',
     });
-    expect(JSON.parse(fixture.peers[0]?.messages[0] ?? "{}")).toMatchObject({
-      type: "ready",
+    expect(JSON.parse(fixture.peers[0]?.messages[0] ?? '{}')).toMatchObject({
+      type: 'ready',
     });
     expect(fixture.storage.alarm).toBe(fixture.expires);
   } finally {
@@ -208,20 +210,18 @@ test("authenticated handshakes send ready without exposing the credential in the
   }
 });
 
-test("retained closing readers consume capacity while publisher replacement has a reserved slot", async () => {
+test('retained closing readers consume capacity while publisher replacement has a reserved slot', async () => {
   const fixture = await roomFixture();
   try {
-    const writer = socketFixture({ id: "writer", role: "writer" });
+    const writer = socketFixture({ id: 'writer', role: 'writer' });
     fixture.peers.push(
       writer,
-      ...Array.from({ length: 30 }, (_, i) =>
-        socketFixture({ id: String(i), role: "reader" })
-      )
+      ...Array.from({ length: 30 }, (_, i) => socketFixture({ id: String(i), role: 'reader' }))
     );
     for (const peer of fixture.peers.slice(1)) {
       peer.close(1000);
     }
-    const denied = await fixture.room.fetch(upgrade("reader"));
+    const denied = await fixture.room.fetch(upgrade('reader'));
     expect(denied.status).toBe(400);
     expect(fixture.peers).toHaveLength(31);
     const replacement = await fixture.create().fetch(upgrade());
@@ -237,47 +237,37 @@ test("retained closing readers consume capacity while publisher replacement has 
   }
 });
 
-test("a retired publisher cannot revive after hibernation reports its socket as open", async () => {
+test('a retired publisher cannot revive after hibernation reports its socket as open', async () => {
   const fixture = await roomFixture();
   try {
-    const old = socketFixture({ id: "old", retired: true, role: "writer" });
-    const current = socketFixture({ id: "current", role: "writer" });
-    const reader = socketFixture({ id: "reader", role: "reader" });
+    const old = socketFixture({ id: 'old', retired: true, role: 'writer' });
+    const current = socketFixture({ id: 'current', role: 'writer' });
+    const reader = socketFixture({ id: 'reader', role: 'reader' });
     fixture.peers.push(old, current, reader);
     await fixture
       .create()
-      .webSocketMessage(
-        old.socket,
-        JSON.stringify({ box: "YQ==", seq: 1, type: "state" })
-      );
-    expect(fixture.storage.values.has("snapshot")).toBe(false);
+      .webSocketMessage(old.socket, JSON.stringify({ box: 'YQ==', seq: 1, type: 'state' }));
+    expect(fixture.storage.values.has('snapshot')).toBe(false);
     expect(reader.messages).toEqual([]);
-    expect(old.closures).toEqual([
-      { code: 1008, reason: "Couldn't complete that. Try again." },
-    ]);
+    expect(old.closures).toEqual([{ code: 1008, reason: "Couldn't complete that. Try again." }]);
     await fixture
       .create()
-      .webSocketMessage(
-        current.socket,
-        JSON.stringify({ box: "YQ==", seq: 1, type: "state" })
-      );
-    expect(fixture.storage.values.get("snapshot")).toMatchObject({ seq: 1 });
+      .webSocketMessage(current.socket, JSON.stringify({ box: 'YQ==', seq: 1, type: 'state' }));
+    expect(fixture.storage.values.get('snapshot')).toMatchObject({ seq: 1 });
     expect(reader.messages).toHaveLength(1);
   } finally {
     fixture.restore();
   }
 });
 
-test("expiration during handshake verification cannot admit a publisher", async () => {
+test('expiration during handshake verification cannot admit a publisher', async () => {
   const fixture = await roomFixture();
   try {
     const digest = crypto.subtle.digest.bind(crypto.subtle);
-    spyOn(crypto.subtle, "digest").mockImplementation(
-      async (algorithm, data) => {
-        fixture.advance(roomTTL);
-        return await digest(algorithm, data);
-      }
-    );
+    spyOn(crypto.subtle, 'digest').mockImplementation(async (algorithm, data) => {
+      fixture.advance(roomTTL);
+      return await digest(algorithm, data);
+    });
     const response = await fixture.room.fetch(upgrade());
     expect(response.status).toBe(400);
     expect(fixture.peers).toHaveLength(0);
@@ -286,18 +276,15 @@ test("expiration during handshake verification cannot admit a publisher", async 
   }
 });
 
-test("room renewal and expiry survive reconstruction without authentication deadline alarms", async () => {
+test('room renewal and expiry survive reconstruction without authentication deadline alarms', async () => {
   const fixture = await roomFixture();
   try {
     fixture.advance(61_000);
-    const writer = socketFixture({ id: "writer", role: "writer" });
+    const writer = socketFixture({ id: 'writer', role: 'writer' });
     fixture.peers.push(writer);
     await fixture
       .create()
-      .webSocketMessage(
-        writer.socket,
-        JSON.stringify({ box: "YQ==", seq: 1, type: "state" })
-      );
+      .webSocketMessage(writer.socket, JSON.stringify({ box: 'YQ==', seq: 1, type: 'state' }));
     expect(fixture.storage.alarm).toBe(1_061_000 + roomTTL);
     fixture.advance(roomTTL);
     await fixture.create().alarm();
@@ -309,41 +296,35 @@ test("room renewal and expiry survive reconstruction without authentication dead
   }
 });
 
-test("a publisher can delete a room whose retained socket capacity is full", async () => {
+test('a publisher can delete a room whose retained socket capacity is full', async () => {
   const fixture = await roomFixture();
   try {
     fixture.peers.push(
-      ...Array.from({ length: 32 }, (_, i) =>
-        socketFixture({ id: String(i), role: "reader" })
-      )
+      ...Array.from({ length: 32 }, (_, i) => socketFixture({ id: String(i), role: 'reader' }))
     );
     const response = await fixture.room.fetch(
-      new Request("https://room.test/end", {
+      new Request('https://room.test/end', {
         headers: { Authorization: `Bearer ${token}` },
-        method: "POST",
+        method: 'POST',
       })
     );
     expect(response.status).toBe(200);
     expect(fixture.storage.values.size).toBe(0);
     expect(fixture.storage.alarm).toBeNull();
-    expect(
-      fixture.peers.every((peer) => peer.messages.includes('{"type":"ended"}'))
-    ).toBe(true);
+    expect(fixture.peers.every(peer => peer.messages.includes('{"type":"ended"}'))).toBe(true);
   } finally {
     fixture.restore();
   }
 });
 
-test("deletion during handshake verification cannot revive a room", async () => {
+test('deletion during handshake verification cannot revive a room', async () => {
   const fixture = await roomFixture();
   try {
     const digest = crypto.subtle.digest.bind(crypto.subtle);
-    spyOn(crypto.subtle, "digest").mockImplementation(
-      async (algorithm, data) => {
-        await fixture.storage.deleteAll();
-        return await digest(algorithm, data);
-      }
-    );
+    spyOn(crypto.subtle, 'digest').mockImplementation(async (algorithm, data) => {
+      await fixture.storage.deleteAll();
+      return await digest(algorithm, data);
+    });
     const response = await fixture.room.fetch(upgrade());
     expect(response.status).toBe(400);
     expect(fixture.peers).toHaveLength(0);
@@ -352,22 +333,43 @@ test("deletion during handshake verification cannot revive a room", async () => 
   }
 });
 
-test("concurrent authenticated readers cannot race past reserved publisher capacity", async () => {
+test('concurrent authenticated readers cannot race past reserved publisher capacity', async () => {
   const fixture = await roomFixture();
   try {
     const responses = await Promise.all(
-      Array.from(
-        { length: 64 },
-        async () => await fixture.room.fetch(upgrade("reader"))
-      )
+      Array.from({ length: 64 }, async () => await fixture.room.fetch(upgrade('reader')))
     );
-    expect(
-      responses.filter((response) => response.status === 101)
-    ).toHaveLength(30);
-    expect(
-      responses.filter((response) => response.status === 400)
-    ).toHaveLength(34);
+    expect(responses.filter(response => response.status === 101)).toHaveLength(30);
+    expect(responses.filter(response => response.status === 400)).toHaveLength(34);
     expect(fixture.peers).toHaveLength(30);
+  } finally {
+    fixture.restore();
+  }
+});
+
+test('a smaller snapshot batch-deletes stale chunk keys from an earlier multi-chunk snapshot', async () => {
+  const fixture = await roomFixture();
+  try {
+    const writer = socketFixture({ id: 'writer', role: 'writer' });
+    fixture.peers.push(writer);
+
+    const large = JSON.stringify({ box: 'A'.repeat(130_000), seq: 1, type: 'state' });
+    await fixture.create().webSocketMessage(writer.socket, large);
+    expect(fixture.storage.values.get('snapshot')).toEqual({ chunks: 3, seq: 1 });
+    expect(fixture.storage.values.has('part:0')).toBe(true);
+    expect(fixture.storage.values.has('part:1')).toBe(true);
+    expect(fixture.storage.values.has('part:2')).toBe(true);
+
+    const deleteSpy = spyOn(fixture.storage, 'delete');
+    const small = JSON.stringify({ box: 'YQ==', seq: 2, type: 'state' });
+    await fixture.create().webSocketMessage(writer.socket, small);
+
+    expect(deleteSpy).toHaveBeenCalledTimes(1);
+    expect(deleteSpy).toHaveBeenCalledWith(['part:1', 'part:2']);
+    expect(fixture.storage.values.get('snapshot')).toEqual({ chunks: 1, seq: 2 });
+    expect(fixture.storage.values.get('part:0')).toBe(small);
+    expect(fixture.storage.values.has('part:1')).toBe(false);
+    expect(fixture.storage.values.has('part:2')).toBe(false);
   } finally {
     fixture.restore();
   }

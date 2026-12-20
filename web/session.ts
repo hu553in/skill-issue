@@ -1,38 +1,31 @@
-import { base64 } from "@scure/base";
-import * as v from "valibot";
+import { base64 } from '@scure/base';
+import * as v from 'valibot';
 
-import type { Packet, ViewState } from "../protocol";
-import {
-  StatePacketSchema,
-  ViewerLinkSchema,
-  ViewStateSchema,
-} from "../protocol";
-import type { SelectionCommand } from "./selection";
+import type { Packet, ViewState } from '../protocol';
+import { StatePacketSchema, ViewerLinkSchema, ViewStateSchema } from '../protocol';
+import type { SelectionCommand } from './selection';
 
 export const empty: ViewState = {
   answers: [],
   audioEnabled: true,
   canAnswer: false,
-  error: "",
+  error: '',
   fontSize: 20,
   live: false,
-  modifiers: "⌃⌥⌘",
+  modifiers: '⌃⌥⌘',
   selection: 0,
   version: 3,
 };
 export const failure = "Couldn't complete that.";
 export function parseLink(fragment: string) {
-  const result = v.safeParse(
-    ViewerLinkSchema,
-    fragment.replace(/^#/u, "").split(".")
-  );
+  const result = v.safeParse(ViewerLinkSchema, fragment.replace(/^#/u, '').split('.'));
   if (!result.success) {
     throw new Error(failure);
   }
   const [room, token, key] = result.output;
   return { key, room, token };
 }
-const pendingAccessLink = "skill-issue:access-link";
+const pendingAccessLink = 'skill-issue:access-link';
 export function viewerFragment() {
   let pending: string | null;
   try {
@@ -41,14 +34,14 @@ export function viewerFragment() {
   } catch {
     return location.hash;
   }
-  if (location.hash || pending === null || pending === "") {
+  if (location.hash || pending === null || pending === '') {
     return location.hash;
   }
   try {
     parseLink(pending);
     const url = new URL(location.href);
     url.hash = pending;
-    history.replaceState(history.state, "", url);
+    history.replaceState(history.state, '', url);
     return location.hash;
   } catch {
     return location.hash;
@@ -62,18 +55,14 @@ export function rememberAccessLink(fragment: string) {
     /* Reopen the original viewer link if this browser cannot retain it. */
   }
 }
-export async function decrypt(
-  key: CryptoKey,
-  room: string,
-  packet: Packet
-): Promise<ViewState> {
+export async function decrypt(key: CryptoKey, room: string, packet: Packet): Promise<ViewState> {
   v.parse(StatePacketSchema, packet);
   const bytes = base64.decode(packet.box);
   const data = await crypto.subtle.decrypt(
     {
       additionalData: new TextEncoder().encode(`${room}:${packet.seq}`),
       iv: bytes.slice(0, 12),
-      name: "AES-GCM",
+      name: 'AES-GCM',
     },
     key,
     bytes.slice(12)
@@ -91,11 +80,9 @@ export async function acknowledgment(
   const cipher = new Uint8Array(
     await crypto.subtle.encrypt(
       {
-        additionalData: new TextEncoder().encode(
-          `${room}:ack:${client}:${seq}`
-        ),
+        additionalData: new TextEncoder().encode(`${room}:ack:${client}:${seq}`),
         iv,
-        name: "AES-GCM",
+        name: 'AES-GCM',
       },
       key,
       new TextEncoder().encode(JSON.stringify({ command, seq }))
@@ -104,7 +91,7 @@ export async function acknowledgment(
   const box = new Uint8Array(iv.length + cipher.length);
   box.set(iv);
   box.set(cipher, iv.length);
-  return JSON.stringify({ box: base64.encode(box), seq, type: "ack" });
+  return JSON.stringify({ box: base64.encode(box), seq, type: 'ack' });
 }
 
 export async function selectAnswer(
@@ -117,11 +104,9 @@ export async function selectAnswer(
   const cipher = new Uint8Array(
     await crypto.subtle.encrypt(
       {
-        additionalData: new TextEncoder().encode(
-          `${room}:select:${client}:${publisher}:${id}`
-        ),
+        additionalData: new TextEncoder().encode(`${room}:select:${client}:${publisher}:${id}`),
         iv,
-        name: "AES-GCM",
+        name: 'AES-GCM',
       },
       key,
       new TextEncoder().encode(JSON.stringify({ answerID }))
@@ -134,6 +119,6 @@ export async function selectAnswer(
     box: base64.encode(box),
     id,
     publisher,
-    type: "select",
+    type: 'select',
   });
 }

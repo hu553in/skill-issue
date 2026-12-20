@@ -42,7 +42,7 @@ Choose Homebrew or the ZIP below. To build the app from source, see [Development
 Install with [Homebrew](https://brew.sh). If switching from a manual installation, quit the app and
 remove its old copy from Applications first:
 
-```sh
+```bash
 brew install --cask hu553in/tap/skill-issue
 ```
 
@@ -57,7 +57,7 @@ brew install --cask hu553in/tap/skill-issue
 Open Skill Issue to show Settings. Afterward, click its menu bar icon to open or close Settings.
 
 The app is ad hoc signed without an Apple developer certificate and is not notarized. If macOS
-blocks it, use **System Settings > Privacy & Security > Open Anyway** after attempting to open it;
+blocks it, use **System Settings -> Privacy & Security -> Open Anyway** after attempting to open it;
 see [Apple's instructions](https://support.apple.com/en-us/102445).
 
 <details>
@@ -65,7 +65,7 @@ see [Apple's instructions](https://support.apple.com/en-us/102445).
 
 Run the command below, then open the app again:
 
-```sh
+```bash
 xattr -dr com.apple.quarantine "/Applications/Skill Issue.app"
 ```
 
@@ -125,7 +125,7 @@ Before deploying from a new checkout:
   variables, custom domains, routes and `workers_dev: false` for a custom-domain-only setup.
 - Keep the new checkout's bindings and migrations. If you use Access, repeat the
   [Worker address checks](#4-check-the-workers-other-addresses) after deployment.
-- Open the Worker in Cloudflare and select **Settings > Builds > Disconnect** if Git builds are
+- Open the Worker in Cloudflare and select **Settings -> Builds -> Disconnect** if Git builds are
   still connected. Later pushes to the copied repository must not overwrite your manual deployment.
 
 ### Deploy from a checkout
@@ -138,17 +138,17 @@ its commands download the matching tag.
    [Bun](https://bun.sh/docs/installation) at the version after `bun@` in the checkout's
    `package.json`. From that directory, install dependencies and sign in to Cloudflare:
 
-   ```sh
+   ```bash
    bun ci
-   bun run wrangler login
+   bun wrangler login
    ```
 
 2. Choose the Worker `name` in `wrangler.jsonc`. For an update, sign in to the same Cloudflare
    account and [keep your Worker settings](#keep-your-worker-settings).
 3. Deploy the viewer and relay:
 
-   ```sh
-   bun deploy
+   ```bash
+   bun run deploy
    ```
 
 4. Copy the production URL into **Viewer endpoint**. For an update, confirm that the address has
@@ -274,7 +274,7 @@ Stop the session and quit the app before updating or uninstalling.
 
 To update a Homebrew installation:
 
-```sh
+```bash
 brew update
 brew upgrade --cask hu553in/tap/skill-issue
 ```
@@ -286,7 +286,7 @@ starting a new session.
 
 To uninstall a Homebrew installation:
 
-```sh
+```bash
 brew uninstall --cask hu553in/tap/skill-issue
 ```
 
@@ -305,7 +305,7 @@ Open **Zero Trust** in your Cloudflare account and complete its initial setup if
 
 Open
 [Identity providers](https://dash.cloudflare.com/?to=%2F%3Aaccount%2Fone%2Fintegrations%2Fidentity-providers).
-If **One-time PIN** is missing, select **Add an identity provider > One-time PIN** and save to
+If **One-time PIN** is missing, select **Add an identity provider -> One-time PIN** and save to
 enable login codes by email.
 
 ### 2. Create the Mac's service token
@@ -325,9 +325,9 @@ Open
 Open
 [Access applications](https://dash.cloudflare.com/?to=%2F%3Aaccount%2Fone%2Faccess-controls%2Fapps).
 
-1. Select **Create new application > Self-hosted and private > Public DNS > Continue with
+1. Select **Create new application -> Self-hosted and private -> Public DNS -> Continue with
    Self-hosted and private**. To update an existing application, open its name instead.
-2. In **Destinations > Public hostnames**, select **Switch to custom input** and enter the complete
+2. In **Destinations -> Public hostnames**, select **Switch to custom input** and enter the complete
    hostname, for example `skill-issue.example.workers.dev`. **Omit `https://` and any path.**
 3. Under **Details**, set **Name** to `Skill Issue`. A custom domain is optional.
 
@@ -335,41 +335,41 @@ Open
 
 In **Access policies**, use **Create new policy** twice:
 
-| Policy Name           | Action           | Include rule                                 |
-| --------------------- | ---------------- | -------------------------------------------- |
-| `Skill Issue browser` | **Allow**        | **Emails** > each email you allow to sign in |
-| `Skill Issue Mac`     | **Service Auth** | **Service Token** > `Skill Issue Mac`        |
+| Policy Name           | Action           | Include rule                                  |
+| --------------------- | ---------------- | --------------------------------------------- |
+| `Skill Issue browser` | **Allow**        | **Emails** -> each email you allow to sign in |
+| `Skill Issue Mac`     | **Service Auth** | **Service Token** -> `Skill Issue Mac`        |
 
 Select **Save policy** after each policy. Leave the optional policy settings at their defaults,
 including the MFA override, which stays off. For existing policies, use **Add existing policy**.
 
 **Both policies must appear in the application's Access policies list.**
 
-Under **Authentication > Identity**, turn **Accept all available identity providers** off and choose
-**One-time PIN**. Finish with **Create**, or **Save** for an existing application.
+Under **Authentication -> Identity**, turn **Accept all available identity providers** off and
+choose **One-time PIN**. Finish with **Create**, or **Save** for an existing application.
 
 ### 4. Check the Worker's other addresses
 
 Open [Workers & Pages](https://dash.cloudflare.com/?to=%2F%3Aaccount%2Fworkers-and-pages), then your
 Worker.
 
-- **Domains > Worker URL > Production:** keep it on if this protected `workers.dev` address is your
-  viewer endpoint.
-- **Domains > Worker URL > Preview:** keep it off. The project's `preview_urls: false` keeps preview
-  URLs disabled on later deploys.
-- **Settings > Builds > Previews Base > Builds for Preview branches:** keep it off if Git builds are
-  still connected. Disabling preview builds leaves production-branch deploys enabled.
+- **Domains -> Worker URL -> Production:** keep it on if this protected `workers.dev` address is
+  your viewer endpoint.
+- **Domains -> Worker URL -> Preview:** keep it off. The project's `preview_urls: false` keeps
+  preview URLs disabled on later deploys.
+- **Settings -> Builds -> Previews Base -> Builds for Preview branches:** keep it off if Git builds
+  are still connected. Disabling preview builds leaves production-branch deploys enabled.
 
 <details>
 <summary>If you use a custom domain or additional routes</summary>
 
 Access protection applies to the hostname you entered, not every address of the same Worker. Check
 **Custom Domains and Routes** in the Worker's **Domains** tab. Add each additional hostname under
-**Destinations > Public hostnames** in the same Access application, or remove the unused route.
+**Destinations -> Public hostnames** in the same Access application, or remove the unused route.
 
-If you use only a custom domain, turn **Worker URL > Production** off to disable `workers.dev`. Also
-add `"workers_dev": false` to your checkout's `wrangler.jsonc`; otherwise a later deploy can enable
-it again. Keep **Preview** off separately.
+If you use only a custom domain, turn **Worker URL -> Production** off to disable `workers.dev`.
+Also add `"workers_dev": false` to your checkout's `wrangler.jsonc`; otherwise a later deploy can
+enable it again. Keep **Preview** off separately.
 
 </details>
 
@@ -438,8 +438,8 @@ errors, see [Access recovery](#access-recovery).
 - **Credentials could not be saved:** restore Keychain access, then choose **Retry**. It saves the
   credentials without requesting another answer. Your session and answers stay available; quitting
   before the save succeeds may require signing in again.
-- **Remote sign-out unconfirmed:** choose **Open ChatGPT**, then **Settings > Security and login >
-  Sign in with ChatGPT > Skill Issue > Disconnect**.
+- **Remote sign-out unconfirmed:** choose **Open ChatGPT**, then **Settings -> Security and login ->
+  Sign in with ChatGPT -> Skill Issue -> Disconnect**.
 
 ## Data and privacy
 
@@ -500,17 +500,19 @@ Install the development tools:
 - The latest [Node.js LTS](https://nodejs.org/en/download) for the build and deployment tools.
 - [Bun](https://bun.sh/docs/installation) at the version after `bun@` in
   [package.json](package.json).
-- [Homebrew](https://brew.sh) for SwiftLint and shfmt.
+- [Homebrew](https://brew.sh) for SwiftLint, `shfmt`, and `shellcheck` (installed by
+  `bun setup:swift`).
+- `actionlint` and `cog` for local static checks and commit hooks.
 
 Clone the repository, then run the remaining development commands from its root:
 
-```sh
+```bash
 git clone https://github.com/hu553in/skill-issue.git && cd skill-issue
 ```
 
 Download the Metal toolchain and install dependencies:
 
-```sh
+```bash
 xcodebuild -downloadComponent metalToolchain
 bun ci
 bun setup:swift
@@ -520,13 +522,13 @@ bun setup:swift
 
 Start the local viewer server:
 
-```sh
+```bash
 bun dev
 ```
 
 In another terminal, build and launch the app:
 
-```sh
+```bash
 bun run:swift
 ```
 
@@ -541,7 +543,7 @@ For VS Code debugging, select **Attach to Skill Issue** and choose the running `
 
 ### Build and package
 
-```sh
+```bash
 bun build:release
 ```
 
@@ -559,8 +561,8 @@ tag.
 
 From an unlocked macOS desktop, regenerate the Settings and phone viewer collage:
 
-```sh
-bun playwright:install
+```bash
+bun playwright install --only-shell chromium
 bun screenshots
 ```
 
@@ -584,7 +586,7 @@ Answer settings come only from the synthetic cases: omitted settings mean Medium
 empty text fields. The evaluator never reads your saved coding preference, interview context or
 custom instructions.
 
-```sh
+```bash
 bun eval:prompts --list
 bun eval:prompts
 ```
@@ -592,7 +594,7 @@ bun eval:prompts
 The default run compares the prompt in `HEAD` with the working copy on the same
 [synthetic cases](evals/cases.json). To compare other versions or repeat selected cases:
 
-```sh
+```bash
 bun eval:prompts --prompt before=git:HEAD~1:native/Resources/prompt.md \
   --prompt after=native/Resources/prompt.md --case memory-followup,sql-multipart --repeat 2
 ```
@@ -618,7 +620,7 @@ Run from a clean `main` checkout tracking `origin/main`, with Node.js satisfying
 
 For a patch release:
 
-```sh
+```bash
 bun release:patch
 ```
 
@@ -648,28 +650,25 @@ Read and write**.
 
 ### Checks
 
-Swift uses `swift format`, SwiftLint and compiler warnings as errors. Web checks use type-aware
-Oxlint with Ultracite rules, TypeScript, Stylelint and Knip. Bun fmt formats web code, Markdown and
-configuration files. Shell scripts use shfmt and ShellCheck.
+```bash
+bun check:all
+```
 
-| Command             | Purpose                                                                                    |
-| ------------------- | ------------------------------------------------------------------------------------------ |
-| `bun lint`          | Check formatting and lint without tests                                                    |
-| `bun lint:fix`      | Format and apply lint fixes without tests                                                  |
-| `bun check:all`     | Run the web and Swift checks                                                               |
-| `bun check:fix`     | Format, apply lint fixes and run `check:all`                                               |
-| `bun check:web`     | Web/relay lint, types, config checks, dependency audit, coverage and Chromium tests        |
-| `bun check:swift`   | Swift lint, coverage, unused-code analysis, Release packaging and native relay integration |
-| `bun test:sanitize` | Run Swift tests with Thread Sanitizer                                                      |
+Use `bun check:fix` to apply supported fixes before the full check, or `bun check:static` for
+offline static web and Swift checks.
 
-The pre-commit hook applies lint fixes and runs the web and Swift checks through coverage. Commit
-messages use Conventional Commits.
-[CI](https://github.com/hu553in/skill-issue/actions/workflows/ci.yml) runs the full web and Swift
-checks and Thread Sanitizer. Coverage reports go into `coverage/`.
+| Command             | Purpose                                                                                                          |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `bun check:web`     | Web and relay static checks, dependency audit, coverage, and Chromium integration tests                          |
+| `bun check:swift`   | Swift lint, coverage, unused-code analysis, native relay integration, Release packaging, and `build:prompt-eval` |
+| `bun test:sanitize` | Run Swift tests with Thread Sanitizer                                                                            |
+
+[CI](https://github.com/hu553in/skill-issue/actions/workflows/ci.yml) runs `check:web`, the Swift
+checks, and Thread Sanitizer. Coverage reports go into `coverage/`.
 
 Integration tests use a disposable local Worker without ChatGPT credentials or capture permissions.
-Native integration tests check CryptoKit/WebCrypto interoperability through the relay. Real capture,
-a live ChatGPT account and physical-phone Safari are not covered by automated tests.
+Native integration tests check CryptoKit and WebCrypto interoperability through the relay. Real
+capture, a live ChatGPT account, and physical-phone Safari are not covered by automated tests.
 
 ### Speech-model validation
 
@@ -680,7 +679,7 @@ For the optional real-model test, prepare WAV clips of at most 12 seconds:
 
 Clips are resampled to 16 kHz. Run:
 
-```sh
+```bash
 SKILL_ISSUE_ASR_CHECK_DIR=/path/to/fixtures bun test:asr
 ```
 
@@ -691,7 +690,7 @@ also update manifest sizes and hashes and [THIRD_PARTY.md](THIRD_PARTY.md).
 
 To inspect app output, run:
 
-```sh
+```bash
 bun run:swift --logs
 ```
 
@@ -705,7 +704,7 @@ The launch modes below rebuild the debug app and ask you to quit a running copy 
 | `bun run:swift --verify`    | Launch the app and check that its process is running |
 
 Rebuilding an ad hoc signed app can require Keychain and screen approval again. If screen access
-remains denied, remove its old entry in **System Settings > Privacy & Security > Screen & System
+remains denied, remove its old entry in **System Settings -> Privacy & Security -> Screen & System
 Audio Recording**, add the current app bundle, then quit and reopen.
 
 ## License

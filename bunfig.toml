@@ -1,2 +1,70 @@
 [install]
-minimumReleaseAge = 259200
+minimumReleaseAge = "3d"
+
+[fmt]
+arrowParens = "avoid"
+bracketSameLine = false
+bracketSpacing = true
+endOfLine = "lf"
+jsxSingleQuote = true
+printWidth = 100
+proseWrap = "always"
+quoteProps = "as-needed"
+semi = true
+singleQuote = true
+sortImports = true
+sortPackageJson = { sortScripts = true }
+tabWidth = 2
+trailingComma = "es5"
+useTabs = false
+
+[lint]
+reportUnusedDisableDirectives = "error"
+typeAware = true
+
+[lint.categories]
+correctness = "error"
+pedantic = "error"
+perf = "error"
+suspicious = "error"
+
+[lint.rules]
+"import/no-unassigned-import" = ["error", { allow = ["**/*.css"] }]
+"max-lines" = "off"
+"max-lines-per-function" = "off"
+"no-alert" = "error"
+"no-use-before-define" = ["error", { functions = false }]
+"oxc/no-map-spread" = "off"
+"prefer-const" = "error"
+"react-perf/jsx-no-new-function-as-prop" = "off"
+"react-perf/jsx-no-new-object-as-prop" = "off"
+"react/no-danger" = "error"
+"react/self-closing-comp" = "error"
+"typescript/ban-ts-comment" = [
+  "error",
+  { minimumDescriptionLength = 3, "ts-check" = false, "ts-expect-error" = "allow-with-description" },
+]
+"typescript/no-explicit-any" = "error"
+"typescript/prefer-readonly-parameter-types" = "off"
+"typescript/return-await" = ["error", "always"]
+
+[[lint.overrides]]
+files = ["checks/protocol.test.ts", "checks/room.test.ts", "checks/worker.test.ts"]
+
+[lint.overrides.rules]
+"require-await" = "off"
+
+[[lint.overrides]]
+files = [
+  "checks/protocol.test.ts",
+  "checks/room.test.ts",
+  "checks/worker.test.ts",
+  "checks/e2e/native.spec.ts",
+  "checks/e2e/peer.ts",
+]
+
+[lint.overrides.rules]
+"typescript/no-unsafe-type-assertion" = "off"
+
+[test]
+coveragePathIgnorePatterns = ["checks/**", "web/vite.config.ts"]
