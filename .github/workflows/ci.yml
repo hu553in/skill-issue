@@ -64,7 +64,7 @@ jobs:
 
   swift:
     name: ${{ matrix.name }}
-    runs-on: xcode-27
+    runs-on: nomac-cache
     permissions:
       contents: read
     strategy:
@@ -171,7 +171,7 @@ jobs:
   homebrew:
     needs: release
     if: github.ref_type == 'tag'
-    runs-on: macos-26
+    runs-on: nomac
     permissions: {}
     steps:
       - uses: hu553in/repo-ops/.github/actions/bump-homebrew-cask@main
