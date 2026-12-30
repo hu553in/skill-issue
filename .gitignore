@@ -1,10 +1,13 @@
+.DS_Store
+Thumbs.db
+node_modules/
 .build/
 .swiftpm/
 dist/
-node_modules/
 .wrangler/
-.DS_Store
-Thumbs.db
+worker-configuration.d.ts
+coverage/
+test-results/
 .vscode/*
 !.vscode/extensions.json
 !.vscode/launch.json
@@ -16,6 +19,5 @@ Thumbs.db
 .env*
 !.env.example
 !.env.example.*
-coverage/
-test-results/
-worker-configuration.d.ts
+.dev.vars*
+!.dev.vars.example

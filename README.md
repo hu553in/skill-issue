@@ -134,9 +134,9 @@ For a **local build**, use the same checkout that you used to build the app. For
 **Deploy from source or update an existing Worker** on the release page linked by **Viewer setup**;
 its commands download the matching tag.
 
-1. Install the latest [Node.js LTS](https://nodejs.org/en/download) and
-   [Bun](https://bun.sh/docs/installation) at the version after `bun@` in the checkout's
-   `package.json`. From that directory, install dependencies and sign in to Cloudflare:
+1. Install [Bun](https://bun.sh/docs/installation) and [Node.js](https://nodejs.org/en/download) as
+   specified by `packageManager` and `engines.node` in the checkout's [package.json](package.json).
+   From that directory, install dependencies and sign in to Cloudflare:
 
    ```bash
    bun ci
@@ -497,9 +497,8 @@ or third-party page assets.
 Install the development tools:
 
 - Full Xcode with a Swift toolchain satisfying [Package.swift](Package.swift).
-- The latest [Node.js LTS](https://nodejs.org/en/download) for the build and deployment tools.
-- [Bun](https://bun.sh/docs/installation) at the version after `bun@` in
-  [package.json](package.json).
+- [Bun](https://bun.sh/docs/installation) at the version declared in [package.json](package.json).
+- [Node.js](https://nodejs.org/en/download) in the range declared in [package.json](package.json).
 - [Homebrew](https://brew.sh) for SwiftLint, `shfmt`, and `shellcheck` (installed by
   `bun setup:swift`).
 - `actionlint` and `cog` for local static checks and commit hooks.
@@ -540,6 +539,28 @@ If the app is already running, confirm **Quit** when prompted. The command waits
 replacing and relaunching the debug app.
 
 For VS Code debugging, select **Attach to Skill Issue** and choose the running `SkillIssue` process.
+
+### Checks
+
+```bash
+bun check:all
+```
+
+Use `bun check:fix` to apply supported fixes before the full check, or `bun check:static` for static
+web and Swift checks. The pre-commit hook runs `bun check:static:fix`.
+
+| Command             | Purpose                                                                                                   |
+| ------------------- | --------------------------------------------------------------------------------------------------------- |
+| `bun check:web`     | Web and relay static checks, dependency audit, coverage, and Chromium integration tests                   |
+| `bun check:swift`   | Swift lint, coverage, unused-code analysis, native relay, Release packaging, prompt and screenshot builds |
+| `bun test:sanitize` | Run Swift tests with Thread Sanitizer                                                                     |
+
+[CI](https://github.com/hu553in/skill-issue/actions/workflows/ci.yml) runs `check:web`, the Swift
+checks, and Thread Sanitizer. Coverage reports go into `coverage/`.
+
+Integration tests use a disposable local Worker without ChatGPT credentials or capture permissions.
+Native integration tests check CryptoKit and WebCrypto interoperability through the relay. Real
+capture, a live ChatGPT account, and physical-phone Safari are not covered by automated tests.
 
 ### Build and package
 
@@ -615,8 +636,7 @@ accessing an account or making model requests.
 
 ### Releases
 
-Run from a clean `main` checkout tracking `origin/main`, with Node.js satisfying
-[Release It!'s requirements](https://github.com/release-it/release-it/blob/main/package.json).
+Run from a clean `main` checkout tracking `origin/main`.
 
 For a patch release:
 
@@ -647,28 +667,6 @@ token restricted to `hu553in/homebrew-tap`, with **Contents: Read and write** an
 Read and write**.
 
 </details>
-
-### Checks
-
-```bash
-bun check:all
-```
-
-Use `bun check:fix` to apply supported fixes before the full check, or `bun check:static` for
-offline static web and Swift checks.
-
-| Command             | Purpose                                                                                                          |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `bun check:web`     | Web and relay static checks, dependency audit, coverage, and Chromium integration tests                          |
-| `bun check:swift`   | Swift lint, coverage, unused-code analysis, native relay integration, Release packaging, and `build:prompt-eval` |
-| `bun test:sanitize` | Run Swift tests with Thread Sanitizer                                                                            |
-
-[CI](https://github.com/hu553in/skill-issue/actions/workflows/ci.yml) runs `check:web`, the Swift
-checks, and Thread Sanitizer. Coverage reports go into `coverage/`.
-
-Integration tests use a disposable local Worker without ChatGPT credentials or capture permissions.
-Native integration tests check CryptoKit and WebCrypto interoperability through the relay. Real
-capture, a live ChatGPT account, and physical-phone Safari are not covered by automated tests.
 
 ### Speech-model validation
 

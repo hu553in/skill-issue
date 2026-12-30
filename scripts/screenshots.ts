@@ -131,16 +131,8 @@ async function run(command: string[]) {
 
 async function captureSettings() {
   console.log('Building the isolated Settings screenshot app…');
-  const swift = ['swift', 'build', '--scratch-path', build];
-  await run([
-    ...swift,
-    '--jobs',
-    '4',
-    '--force-resolved-versions',
-    '-Xswiftc',
-    '-DREADME_SCREENSHOTS',
-  ]);
-  const binaries = await run([...swift, '--show-bin-path']);
+  await run(['bun', 'build:screenshots']);
+  const binaries = await run(['bun', 'build:screenshots', '--show-bin-path']);
   const bundle = path.join(temporary, 'Skill Issue Screenshots.app/Contents');
   await mkdir(path.join(bundle, 'MacOS'), { recursive: true });
   await mkdir(path.join(bundle, 'Resources'));

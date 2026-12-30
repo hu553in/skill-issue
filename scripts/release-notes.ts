@@ -53,7 +53,7 @@ The button selects **${tag}** and creates a repository in your GitHub account.
 
 Keep the session stopped until the app and Worker both use **${tag}**.
 
-1. Install the latest [Node.js LTS](https://nodejs.org/en/download) and [Bun ${bunVersion}](https://bun.sh/docs/installation#installing-older-versions), then download the source into a new directory:
+1. Install [Node.js](https://nodejs.org/en/download) matching \`${manifest.engines.node}\` and [Bun ${bunVersion}](https://bun.sh/docs/installation#installing-older-versions), then download the source into a new directory:
 
    \`\`\`bash
    git clone --branch ${tag} --depth 1 ${repository}.git skill-issue-${tag} &&

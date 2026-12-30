@@ -44,7 +44,7 @@ jobs:
           key:
             playwright|${{ runner.os }}|${{ hashFiles('node_modules/playwright-core/browsers.json')
             || hashFiles('bun.lock') }}
-      - run: bun playwright install --with-deps --only-shell chromium
+      - run: bun playwright install-deps chromium
       - run: bun check:web
       - if: always()
         uses: actions/upload-artifact@v7
@@ -77,6 +77,8 @@ jobs:
             command: build:release
           - name: Swift prompt eval
             command: build:prompt-eval
+          - name: Swift screenshots
+            command: build:screenshots
           - name: Thread sanitizer
             command: test:sanitize
     steps:

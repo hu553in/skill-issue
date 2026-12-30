@@ -1,5 +1,5 @@
 {
-  "originHash" : "0b0fbc4cd2d27ca219303325a584bb82bcbc87407072088dfa24268dc4b69e99",
+  "originHash" : "bcfdb240788fd9a21898a68914627cff478292e474f2545f9e4bdb1090ed6084",
   "pins" : [
     {
       "identity" : "async-http-client",
@@ -87,8 +87,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/soniqo/speech-swift.git",
       "state" : {
-        "revision" : "8effd8f8cbcb6aa1b9355cc6120c2290f05eafd7",
-        "version" : "0.0.30"
+        "revision" : "ff72523fb434e13e2b936456a146e869be7ae315",
+        "version" : "0.0.31"
       }
     },
     {
@@ -204,8 +204,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/huggingface/swift-huggingface.git",
       "state" : {
-        "revision" : "4937896c2202083ddeb7af4396ab6be909c5b572",
-        "version" : "1.0.2"
+        "revision" : "8a7e49cd3b2f2b2396155a9109f20ced07dca741",
+        "version" : "1.0.3"
       }
     },
     {
@@ -213,8 +213,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/huggingface/swift-jinja.git",
       "state" : {
-        "revision" : "6221a38fbf4719ef1b5cfe406eedf38d035edfde",
-        "version" : "3.4.0"
+        "revision" : "81ca063d3717d3d0394b8763c5c8aaa3a429242c",
+        "version" : "3.6.0"
       }
     },
     {
@@ -249,8 +249,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/apple/swift-nio-extras.git",
       "state" : {
-        "revision" : "ecd5c62e799b2a9e1d23c23b20c74f826cc7dcd8",
-        "version" : "1.35.5"
+        "revision" : "726ea3956915dc9fb46061b38142e00123ab5f9c",
+        "version" : "1.35.6"
       }
     },
     {

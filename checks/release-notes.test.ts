@@ -5,7 +5,7 @@ import { join } from 'node:path';
 
 const deployButton = /\]\((?<url>https:\/\/deploy\.workers\.cloudflare\.com\/\?[^)]+)\)/u;
 
-test('release instructions pin the app, source and Bun while preserving the changelog', async () => {
+test('release instructions pin the app, source and tools while preserving the changelog', async () => {
   const root = await mkdtemp(join(tmpdir(), 'skill-issue-release-'));
   try {
     await mkdir(join(root, 'scripts'));
@@ -15,7 +15,11 @@ test('release instructions pin the app, source and Bun while preserving the chan
     );
     await Bun.write(
       join(root, 'package.json'),
-      JSON.stringify({ packageManager: 'bun@1.2.3', version: '2.3.4' })
+      JSON.stringify({
+        packageManager: 'bun@1.2.3',
+        version: '2.3.4',
+        engines: { node: '^24.22.0 || ^26.12.0' },
+      })
     );
     const changelog =
       '## Changes\n\nA fix with `code`, $variables and a [link](https://example.com).\n';
@@ -36,6 +40,7 @@ test('release instructions pin the app, source and Bun while preserving the chan
     const valid = await generate('v2.3.4');
     expect(valid.code).toBe(0);
     expect(valid.stdout).toContain('/releases/download/v2.3.4/Skill-Issue-macos-arm64.zip');
+    expect(valid.stdout).toContain('`^24.22.0 || ^26.12.0`');
     const button = deployButton.exec(valid.stdout);
     expect(new URL(button?.groups?.['url'] ?? '').searchParams.get('url')).toBe(
       'https://github.com/hu553in/skill-issue/tree/v2.3.4'

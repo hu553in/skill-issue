@@ -10,7 +10,7 @@ let package = Package(
         .package(url: "https://github.com/auth0/SimpleKeychain", exact: "1.4.0"),
         .package(
             url: "https://github.com/soniqo/speech-swift.git",
-            exact: "0.0.30"),
+            exact: "0.0.31"),
     ],
     targets: [
         .executableTarget(
