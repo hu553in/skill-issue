@@ -636,6 +636,9 @@ accessing an account or making model requests.
 
 ### Releases
 
+Configure Git to sign commits with a key GitHub recognizes. You need permission to push to `main`
+and create `v*` tags.
+
 Run from a clean `main` checkout tracking `origin/main`.
 
 For a patch release:

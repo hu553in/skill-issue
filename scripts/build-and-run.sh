@@ -21,7 +21,7 @@ run) /usr/bin/open -n "$APP_BUNDLE" ;;
 --verify)
   /usr/bin/open -n "$APP_BUNDLE"
   sleep 2
-  pgrep -x SkillIssue >/dev/null
+  lsof -t -a -c SkillIssue -d txt "$APP_BUNDLE/Contents/MacOS/SkillIssue" >/dev/null
   ;;
 --debug) lldb -- "$APP_BUNDLE/Contents/MacOS/SkillIssue" ;;
 --logs)
