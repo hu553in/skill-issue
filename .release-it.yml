@@ -1,5 +1,7 @@
 git:
   requireBranch: main
+  requireCommits: true
+  tagMatch: 'v*.*.*'
   tagName: 'v${version}'
   tagAnnotation: 'v${version}'
   commitMessage: 'chore(release): v${version}'

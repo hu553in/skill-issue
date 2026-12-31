@@ -153,6 +153,9 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
       - id: release-notes
         uses: hu553in/repo-ops/.github/actions/release-notes@main
       - env:
