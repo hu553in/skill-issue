@@ -30,30 +30,32 @@ suspicious = "error"
 
 [lint.rules]
 "import/no-unassigned-import" = ["error", { allow = ["**/*.css"] }]
+# Keep related code and test scenarios together.
 "max-lines" = "off"
 "max-lines-per-function" = "off"
 "no-alert" = "error"
 "no-use-before-define" = ["error", { functions = false }]
+# Small object spreads in fixtures and eval reports stay concise.
 "oxc/no-map-spread" = "off"
 "prefer-const" = "error"
+# Handlers and style objects are passed inline.
 "react-perf/jsx-no-new-function-as-prop" = "off"
 "react-perf/jsx-no-new-object-as-prop" = "off"
 "react/no-danger" = "error"
 "react/self-closing-comp" = "error"
-"typescript/ban-ts-comment" = [
-  "error",
-  { minimumDescriptionLength = 3, "ts-check" = false, "ts-expect-error" = "allow-with-description" },
-]
 "typescript/no-explicit-any" = "error"
+# DOM, Web Crypto, and external SDK types are not deeply readonly.
 "typescript/prefer-readonly-parameter-types" = "off"
 "typescript/return-await" = ["error", "always"]
 
+# Test stubs implement async interfaces synchronously without awaiting.
 [[lint.overrides]]
 files = ["checks/protocol.test.ts", "checks/room.test.ts", "checks/worker.test.ts"]
 
 [lint.overrides.rules]
 "require-await" = "off"
 
+# Tests narrow JSON messages, mocked DOM objects, and Worker or Durable Object stubs.
 [[lint.overrides]]
 files = [
   "checks/protocol.test.ts",
@@ -68,3 +70,4 @@ files = [
 
 [test]
 coveragePathIgnorePatterns = ["checks/**", "web/vite.config.ts"]
+coverageThreshold = { functions = 0.45, lines = 0.5 }

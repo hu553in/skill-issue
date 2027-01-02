@@ -202,7 +202,7 @@ async function captureSettings() {
 
 async function captureViewer() {
   console.log('Building and capturing the local viewer…');
-  await run(['bun', 'run', 'build:web']);
+  await run(['bun', 'build:web']);
   const base = await startViewer();
   const relay = await RelaySession.create(base);
   await relay.publish({

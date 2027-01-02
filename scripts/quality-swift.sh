@@ -111,4 +111,20 @@ else
   done
   mkdir -p coverage/swift
   mv "$TEMP/lcov.info" coverage/swift/lcov.info
+  MIN_SWIFT_LINE_COVERAGE=40
+  awk -F: -v min="$MIN_SWIFT_LINE_COVERAGE" '
+    /^LF:/ { lf += $2 }
+    /^LH:/ { lh += $2 }
+    END {
+      if (lf == 0) {
+        print "Swift coverage report has no executable lines." > "/dev/stderr"
+        exit 1
+      }
+      pct = (lh * 100.0) / lf
+      if (pct < min) {
+        printf "Swift line coverage %.2f%% (%d/%d) is below the %d%% threshold.\n", pct, lh, lf, min > "/dev/stderr"
+        exit 1
+      }
+    }
+  ' coverage/swift/lcov.info
 fi

@@ -10,7 +10,7 @@ const stop = () => {
 process.once('SIGTERM', stop);
 process.once('SIGINT', stop);
 try {
-  child = Bun.spawn(['bun', 'run', 'build:web'], {
+  child = Bun.spawn(['bun', 'build:web'], {
     stderr: 'inherit',
     stdout: 'inherit',
   });

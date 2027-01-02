@@ -1,10 +1,9 @@
 # swift-format owns layout. SwiftLint checks correctness and API usage.
-included:
-  - native
-  - tests
-  - checks/native_relay.swift
-  - scripts/quit.swift
-  - Package.swift
+excluded:
+  - .build
+  - coverage
+  - dist
+  - node_modules
 strict: true
 check_for_updates: false
 only_rules:

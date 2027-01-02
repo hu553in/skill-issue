@@ -5,9 +5,9 @@ let package = Package(
     name: "SkillIssue",
     platforms: [.macOS("26.0")],
     dependencies: [
-        .package(url: "https://github.com/airsidemobile/JOSESwift.git", exact: "3.0.0"),
-        .package(url: "https://github.com/apple/swift-openapi-runtime", exact: "1.13.4"),
-        .package(url: "https://github.com/auth0/SimpleKeychain", exact: "1.4.0"),
+        .package(url: "https://github.com/airsidemobile/JOSESwift.git", from: "3.0.0"),
+        .package(url: "https://github.com/apple/swift-openapi-runtime", from: "1.13.4"),
+        .package(url: "https://github.com/auth0/SimpleKeychain", from: "1.4.0"),
         .package(
             url: "https://github.com/soniqo/speech-swift.git",
             exact: "0.0.31"),

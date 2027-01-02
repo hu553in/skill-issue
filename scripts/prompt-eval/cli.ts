@@ -79,7 +79,7 @@ async function startWorker() {
   if (process.platform !== 'darwin') {
     throw new Error('Prompt evals require macOS and the ChatGPT account saved in Skill Issue.');
   }
-  const buildArgs = ['bun', 'run', 'build:prompt-eval'];
+  const buildArgs = ['bun', 'build:prompt-eval'];
   process.stderr.write('Building the headless ChatGPT worker...\n');
   await command(root, buildArgs);
   const binOutput = await command(root, [...buildArgs, '--show-bin-path']);

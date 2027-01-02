@@ -20,7 +20,7 @@ const changelog = await Bun.file(changelogPath).text();
 
 process.stdout.write(`## Install ${tag}
 
-Download [Skill-Issue-macos-arm64.zip](${repository}/releases/download/${tag}/Skill-Issue-macos-arm64.zip) for Apple Silicon and macOS 26 or later. If updating, stop the session and quit Skill Issue first.
+Download [Skill-Issue-macos-arm64.zip](${repository}/releases/download/${tag}/Skill-Issue-macos-arm64.zip) for Apple silicon and macOS 26 or later. If updating, stop the session and quit Skill Issue first.
 
 Extract the ZIP, move \`Skill Issue.app\` to Applications, then [open the app](${readme}#open-the-app).
 

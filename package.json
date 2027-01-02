@@ -24,7 +24,6 @@
     "check:static:web": "bun lint:web && lefthook validate && actionlint && bun check && bun check -p web/tsconfig.json && bun check -p relay/tsconfig.json && knip",
     "check:swift": "bun check:swift:quality && bun build:release && bun build:prompt-eval && bun build:screenshots",
     "check:swift:quality": "bun check:static:swift && bun test:coverage:swift && bun check:unused:swift && playwright test --project=native",
-    "check:types": "bun types:worker && bun check && bun check -p web/tsconfig.json && bun check -p relay/tsconfig.json",
     "check:unused:swift": "bash scripts/quality-swift.sh analyze",
     "check:vulns": "bun audit --prod --audit-level=high",
     "check:web": "bun check:static:web && bun check:vulns && bun test:coverage:web && bun check:integration:web",
@@ -34,17 +33,17 @@
     "eval:prompts": "bun scripts/prompt-eval/cli.ts",
     "lint": "bun lint:web && bun lint:swift && bun check:plist",
     "lint:fix": "bun lint:fix:web && bun lint:fix:swift && plutil -convert xml1 scripts/Info.plist",
-    "lint:fix:swift": "swiftlint lint --fix --quiet && swift format format --in-place --recursive Package.swift native tests checks/native_relay.swift scripts/quit.swift",
-    "lint:fix:web": "bun types:worker && bun lint --no-script --max-warnings 0 --fix && stylelint --max-warnings 0 --fix --ignore-path .gitignore 'web/**/*.css' && bun fmt && shfmt -w scripts/*.sh",
-    "lint:swift": "swift format lint --strict --recursive Package.swift native tests checks/native_relay.swift scripts/quit.swift && swiftlint lint --strict --quiet && swiftc -typecheck -swift-version 6 -warnings-as-errors scripts/quit.swift",
-    "lint:web": "bun types:worker && bun fmt --check && bun lint --no-script --max-warnings 0 && stylelint --max-warnings 0 --ignore-path .gitignore 'web/**/*.css' && shfmt -d scripts/*.sh && shellcheck scripts/*.sh",
+    "lint:fix:swift": "swiftlint lint --fix --quiet && swift format format --in-place --recursive --parallel .",
+    "lint:fix:web": "bun types:worker && bun lint --no-script --max-warnings 0 --fix && stylelint --max-warnings 0 --fix --ignore-path .gitignore '**/*.css' && bun fmt && shfmt -w scripts",
+    "lint:swift": "swift format lint --strict --recursive --parallel . && swiftlint lint --strict --quiet && swiftc -typecheck -swift-version 6 -warnings-as-errors scripts/quit.swift",
+    "lint:web": "bun types:worker && bun fmt --check && bun lint --no-script --max-warnings 0 && stylelint --max-warnings 0 --ignore-path .gitignore '**/*.css' && shfmt -d scripts && shfmt -f=0 scripts | xargs -0 -r shellcheck --",
     "prepare": "if [ -n \"${CI:-}\" ] || [ \"${LEFTHOOK:-}\" = \"0\" ]; then exit 0; fi; lefthook install",
     "release:major": "release-it major",
     "release:minor": "release-it minor",
     "release:patch": "release-it patch",
     "run:swift": "bash scripts/build-and-run.sh",
     "screenshots": "bun scripts/screenshots.ts",
-    "setup:swift": "brew install swiftlint shfmt shellcheck",
+    "setup:swift": "brew install swiftlint shfmt shellcheck actionlint cocogitto",
     "test:asr": "bash scripts/test-asr.sh",
     "test:coverage:swift": "bash scripts/quality-swift.sh coverage",
     "test:coverage:web": "bun test --coverage --coverage-reporter=text --coverage-reporter=lcov checks/*.test.ts",
@@ -83,8 +82,5 @@
     "node": "^22.23.0 || ^24.22.0 || ^26.12.0"
   },
   "packageManager": "bun@1.5.0",
-  "trustedDependencies": [
-    "esbuild",
-    "workerd"
-  ]
+  "trustedDependencies": []
 }

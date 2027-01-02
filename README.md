@@ -7,9 +7,6 @@ Request answers through your ChatGPT subscription, using the conversation and op
 of your selected displays as context. Read answers on your phone and control the encrypted viewer
 from your Mac.
 
-Skill Issue is opinionated and simple, with few controls and predictable defaults to keep it **easy
-to use under interview stress**.
-
 <p align="center">
   <a href="assets/screenshots/overview.svg"><img src="assets/screenshots/overview.svg" alt="Skill Issue settings on macOS alongside the phone viewer showing a sample answer about database indexes" width="100%"></a>
 </p>
@@ -30,7 +27,7 @@ to use under interview stress**.
 
 You need:
 
-- A Mac with Apple Silicon and macOS 26 or later.
+- A Mac with Apple silicon and macOS 26 or later.
 - A ChatGPT account with access to
   [Sign in with ChatGPT](https://developers.openai.com/siwc/token-sharing-open-source).
 - A Cloudflare account to host the viewer for your phone.
@@ -57,64 +54,46 @@ brew install --cask hu553in/tap/skill-issue
 Open Skill Issue to show Settings. Afterward, click its menu bar icon to open or close Settings.
 
 The app is ad hoc signed without an Apple developer certificate and is not notarized. If macOS
-blocks it, use **System Settings -> Privacy & Security -> Open Anyway** after attempting to open it;
-see [Apple's instructions](https://support.apple.com/en-us/102445).
-
-<details>
-<summary>Remove the download quarantine in Terminal</summary>
-
-Run the command below, then open the app again:
+blocks it, use **System Settings -> Privacy & Security -> Open Anyway** after attempting to open it
+(see [Apple's instructions](https://support.apple.com/en-us/102445)), or remove the download
+quarantine in Terminal and open it again:
 
 ```bash
 xattr -dr com.apple.quarantine "/Applications/Skill Issue.app"
 ```
-
-The command removes only the download quarantine attribute and preserves other extended attributes.
-
-</details>
 
 Continue with [Viewer setup](#viewer-endpoint) before starting a session.
 
 ## Viewer endpoint
 
 The viewer is the page you open on your phone. The relay passes encrypted answers from the Mac to
-that page. Both run in one Cloudflare Worker in your account, where Cloudflare's limits and billing
-apply. The Worker needs no ChatGPT credentials or open ports on your Mac.
+it. Both run in one Cloudflare Worker in your account, under Cloudflare's limits and billing. The
+Worker needs no ChatGPT credentials or open ports on your Mac.
 
-**Use matching versions of the app, viewer and relay.** In Settings, select **Viewer setup** next to
-**Viewer endpoint**:
-
-| App label        | Where Viewer setup takes you                                                         |
-| ---------------- | ------------------------------------------------------------------------------------ |
-| A version number | The setup instructions for that release                                              |
-| **local build**  | [Deploy from a checkout](#deploy-from-a-checkout), using the same source as your app |
+**Use matching versions of the app, viewer, and relay.** In Settings, **Viewer setup** opens the
+release page for a released app, or [Deploy from a checkout](#deploy-from-a-checkout) for a **local
+build**.
 
 ### First deployment
 
-1. Open **Viewer setup** in the app. For a released app, follow **First deployment** on the release
-   page and use its **Deploy to Cloudflare** button. For a **local build**, follow
-   [Deploy from a checkout](#deploy-from-a-checkout).
+1. Open **Viewer setup** and follow **First deployment** on the release page, or the checkout
+   instructions for a **local build**.
 2. Complete the deployment instructions, including the build settings and Git disconnection step for
-   the Cloudflare button. Copy the Worker's production URL into **Viewer endpoint**.
+   the Cloudflare button, then copy the Worker's production URL into **Viewer endpoint**.
 3. Optionally [configure Cloudflare Access](#cloudflare-access), then [start a session](#usage).
 
-Cloudflare Access restricts the deployment to your Mac and approved browser users. Without Access,
-anyone can create rooms and use your deployment's resources, subject to IP rate limits. Session
-contents remain encrypted.
+Without Access, anyone can create rooms and use your deployment's resources, subject to IP rate
+limits. Session contents remain encrypted.
 
 ### Update an existing Worker
 
-**Keep the session stopped until both the app and Worker are updated.** The release's Deploy to
-Cloudflare button creates a new project, so use the source instructions to update an existing
-Worker.
+**Keep the session stopped until both the app and Worker are updated.** Update the app first. Then
+open **Viewer setup** and follow **Deploy from source or update an existing Worker**, or the
+checkout instructions for a **local build**. The Deploy to Cloudflare button creates a new project
+instead.
 
-1. Open **Viewer setup** in the updated app's Settings. If you have not updated the app yet,
-   [update the released app](#update-and-uninstall) or rebuild your local app first.
-2. Follow **Deploy from source or update an existing Worker** on the release page. For a **local
-   build**, follow [Deploy from a checkout](#deploy-from-a-checkout).
-3. Keep the same Cloudflare account, Worker name and deployment settings described below. After
-   deploying, check that **Viewer endpoint** still uses the same address and
-   [start a new session](#usage).
+Use the same Cloudflare account and Worker name. After deploying, check that **Viewer endpoint**
+still has the same address.
 
 #### Keep your Worker settings
 
@@ -130,9 +109,7 @@ Before deploying from a new checkout:
 
 ### Deploy from a checkout
 
-For a **local build**, use the same checkout that you used to build the app. For a released app, use
-**Deploy from source or update an existing Worker** on the release page linked by **Viewer setup**;
-its commands download the matching tag.
+Use the checkout you built the app from.
 
 1. Install [Bun](https://bun.sh/docs/installation) and [Node.js](https://nodejs.org/en/download) as
    specified by `packageManager` and `engines.node` in the checkout's [package.json](package.json).
@@ -143,17 +120,16 @@ its commands download the matching tag.
    bun wrangler login
    ```
 
-2. Choose the Worker `name` in `wrangler.jsonc`. For an update, sign in to the same Cloudflare
-   account and [keep your Worker settings](#keep-your-worker-settings).
+2. Set the Worker `name` in `wrangler.jsonc`. For an update,
+   [keep your Worker settings](#keep-your-worker-settings).
 3. Deploy the viewer and relay:
 
    ```bash
    bun run deploy
    ```
 
-4. Copy the production URL into **Viewer endpoint**. For an update, confirm that the address has
-   stayed the same. Optionally [configure Cloudflare Access](#cloudflare-access), then
-   [start a session](#usage).
+4. Copy the production URL into **Viewer endpoint**. Optionally
+   [configure Cloudflare Access](#cloudflare-access), then [start a session](#usage).
 
 ## Usage
 
@@ -281,8 +257,7 @@ brew upgrade --cask hu553in/tap/skill-issue
 
 For a ZIP installation, replace the app in Applications with the copy from the new release.
 
-Then [update your existing Worker](#update-an-existing-worker) to the installed app's version before
-starting a new session.
+Then [update your Worker](#update-an-existing-worker).
 
 To uninstall a Homebrew installation:
 
@@ -402,8 +377,7 @@ login.
 - Turning **Use Cloudflare Access** off keeps the credentials but stops sending them. It does not
   remove the protection in Cloudflare. The app never falls back to unprotected requests
   automatically.
-- Access settings are locked while a session starts, runs or stops. For local development, leave
-  Access off; HTTP is accepted only for loopback addresses.
+- For local development, leave Access off; HTTP is accepted only for loopback addresses.
 
 ## Recovery
 
@@ -426,8 +400,7 @@ An enabled input that fails reports an error; the app does not silently disable 
 | Usage limit while loading models | Open **View usage** and check your limits. Select **Retry** to reload models when access is available. |
 | Viewer connection stopped        | Reload the viewer or reopen the current link from the Mac.                                             |
 
-Temporary viewer interruptions reconnect automatically. For Cloudflare sign-in or service-token
-errors, see [Access recovery](#access-recovery).
+For Cloudflare sign-in or service-token errors, see [Access recovery](#access-recovery).
 
 ### Account and Keychain problems
 
@@ -499,9 +472,8 @@ Install the development tools:
 - Full Xcode with a Swift toolchain satisfying [Package.swift](Package.swift).
 - [Bun](https://bun.sh/docs/installation) at the version declared in [package.json](package.json).
 - [Node.js](https://nodejs.org/en/download) in the range declared in [package.json](package.json).
-- [Homebrew](https://brew.sh) for SwiftLint, `shfmt`, and `shellcheck` (installed by
-  `bun setup:swift`).
-- `actionlint` and `cog` for local static checks and commit hooks.
+- [Homebrew](https://brew.sh) for SwiftLint, `shfmt`, `shellcheck`, `actionlint`, and `cog`
+  (installed by `bun setup:swift`).
 
 Clone the repository, then run the remaining development commands from its root:
 
@@ -587,25 +559,16 @@ bun playwright install --only-shell chromium
 bun screenshots
 ```
 
-This rebuilds the current UI with a demo account and [sample answer](scripts/screenshots-answer.md),
-then updates [overview.svg](assets/screenshots/overview.svg). It briefly opens a separate Settings
-window and runs a temporary local viewer. Keep that window in front while it is captured. It does
-not sign in, access your Keychain, start capture, or stop your running app. The first run builds a
-separate Swift cache in `.build/screenshots`.
-
-The generator preserves the original framing and replaces the SVG only after both captures succeed.
-Repeated runs in an unchanged environment leave the SVG untouched. Native controls and font
-rendering can change with macOS, Chromium or desktop appearance settings.
+This rebuilds the UI with a demo account and [sample answer](scripts/screenshots-answer.md), then
+updates [overview.svg](assets/screenshots/overview.svg) if both captures succeed. Keep the Settings
+window it opens in front during capture. It does not sign in, access your Keychain, start capture,
+or stop your running app. Output can change with macOS, Chromium, or desktop appearance settings.
 
 ### Prompt evaluations
 
 Sign in through the app, enable ChatGPT plan usage, then quit the app and keep it closed during the
-run. The evaluator uses the selected saved account and defaults to its model/effort settings. It
-refreshes tokens as needed and consumes the account's usage without starting capture or a session.
-
-Answer settings come only from the synthetic cases: omitted settings mean Medium verbosity and three
-empty text fields. The evaluator never reads your saved coding preference, interview context or
-custom instructions.
+run. The evaluator uses the saved account and consumes its usage. It never reads your saved answer
+settings.
 
 ```bash
 bun eval:prompts --list
@@ -620,56 +583,34 @@ bun eval:prompts --prompt before=git:HEAD~1:native/Resources/prompt.md \
   --prompt after=native/Resources/prompt.md --case memory-followup,sql-multipart --repeat 2
 ```
 
-Each run saves prompts, inputs, settings, answers, timing, available token usage and a blinded model
-comparison under `.build/prompt-evals/`. Read `report.md` alongside `manifest.json` and
-`results.jsonl`. Existing output directories are never overwritten; on failure, completed results
-remain available and requests are not retried automatically.
+Results go to a new directory under `.build/prompt-evals/`. Read `report.md` alongside
+`manifest.json` and `results.jsonl`. Completed results survive a failure, and requests are not
+retried. Review the model grades yourself; generated code is not executed.
 
-All variants use the current app request builder, including its output-language instructions. Inputs
-are fixed, but model outputs can vary. Review model grades yourself; generated code is not
-automatically executed.
-
-Use `--models` to see the saved account's available models and `--help` for model, effort, output,
-and judging options. The first run builds a separate Swift cache in `.build/prompt-eval`.
-Evaluations are manual and do not run in CI. `bun check:all` compiles the headless worker without
-accessing an account or making model requests.
+See `--help` for model, effort, output, and judging options. Evaluations do not run in CI.
 
 ### Releases
 
 Configure Git to sign commits with a key GitHub recognizes. You need permission to push to `main`
 and create `v*` tags.
 
-Run from a clean `main` checkout tracking `origin/main`.
-
-For a patch release:
+Run from a clean `main` checkout tracking `origin/main`:
 
 ```bash
 bun release:patch
 ```
 
-Use `bun release:minor` or `bun release:major` for a larger version change. Release It! updates
-`package.json` and creates the release commit after the pre-commit checks pass. It then creates the
-annotated `vX.Y.Z` tag and pushes both.
-
-After the web, Swift and sanitizer checks pass, CI publishes the ZIP and generated release notes.
-The notes include a Deploy to Cloudflare button pinned to the tag, the Bun version and source
-deployment commands.
+Use `bun release:minor` or `bun release:major` for a larger version change. After the web, Swift,
+and sanitizer checks pass, CI publishes the ZIP and generated release notes (including the pinned
+Deploy to Cloudflare button and source deployment commands).
 
 The app's version and build number come from `package.json`. Packaging rejects a mismatched release
 tag. Published tags and assets are immutable, so fixes need a new version.
 
 After publication, CI uses `brew bump` to open a cask update PR in
-[`hu553in/homebrew-tap`](https://github.com/hu553in/homebrew-tap). Review and merge it to make the
-release available through Homebrew. The tap also checks for updates daily.
-
-<details>
-<summary>Homebrew automation setup for maintainers</summary>
-
-Set the `HOMEBREW_TAP_TOKEN` Actions secret in this repository to a fine-grained personal access
-token restricted to `hu553in/homebrew-tap`, with **Contents: Read and write** and **Pull requests:
-Read and write**.
-
-</details>
+[`hu553in/homebrew-tap`](https://github.com/hu553in/homebrew-tap). Set the `HOMEBREW_TAP_TOKEN`
+Actions secret to a fine-grained token on that repository with **Contents** and **Pull requests**
+read/write access.
 
 ### Speech-model validation
 
@@ -688,12 +629,6 @@ The speech library and model are pinned; updates require real-model validation. 
 also update manifest sizes and hashes and [THIRD_PARTY.md](THIRD_PARTY.md).
 
 ### Troubleshooting
-
-To inspect app output, run:
-
-```bash
-bun run:swift --logs
-```
 
 The launch modes below rebuild the debug app and ask you to quit a running copy before launching:
 
